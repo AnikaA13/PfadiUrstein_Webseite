@@ -1,42 +1,53 @@
-<nav aria-label="Hauptnavigation" (keydown.escape)="closeMenu()" class="flex bg-navbar w-full h-12 flex-row justify-start items-center fixed top-0 z-50 px-4 shadow-md">
+<nav aria-label="Hauptnavigation" (keydown.escape)="closeMenu()" class="flex bg-navbar w-full h-12 flex-row items-center fixed top-0 z-50 px-3 md:px-6 ">
 
-  <button #menuButton type="button" class="mobile-toggle nav-link" aria-controls="main-links" [attr.aria-expanded]="open()" (click)="open.set(!open())">Menü</button>
+  <a routerLink="/" class="brand" aria-label="Pfadi Urstein – Startseite">
+    <img src="assets/Pictures/logo-nav.png" alt="" class="h-10 w-auto" width="46" height="40">
+    <span class="font-extrabold text-[1.05rem] text-white whitespace-nowrap">Pfadi Urstein</span>
+  </a>
+
+  <button #menuButton type="button" class="mobile-toggle nav-link ml-auto" aria-controls="main-links" [attr.aria-expanded]="open()" (click)="open.set(!open())">
+    <svg aria-hidden="true" class="w-5 h-5 mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg> Menü
+  </button>
+
   <div id="main-links" class="nav-items" [class.open]="open()">
-  <div class="mr-6">
-    <a class="nav-link" routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active">Home</a>
-  </div>
+    <a class="nav-link" routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active" ariaCurrentWhenActive="page">Home</a>
+    <a class="nav-link" routerLink="/aktivitaeten" routerLinkActive="active" ariaCurrentWhenActive="page">Aktivitäten</a>
+    <a class="nav-link" routerLink="/schnuppern" routerLinkActive="active" ariaCurrentWhenActive="page">Schnuppern</a>
 
-  <!-- Über uns with dropdown -->
-  <div class="relative group mr-6">
-    <a class="nav-link flex items-center gap-1" [routerLink]="['ueber-uns']" routerLinkActive="active">
-      Über uns
-      <span class="text-xs transition-transform duration-200 group-hover:rotate-180">▾</span>
-    </a>
-    <div class="dropdown">
-      <a class="dropdown-link" [routerLink]="['ueber-uns']" routerLinkActive="dropdown-active" [routerLinkActiveOptions]="{ exact: true }">Übersicht</a>
-      <a class="dropdown-link" [routerLink]="['leiterteam']" routerLinkActive="dropdown-active">Leiterteam</a>
-      <a class="dropdown-link" [routerLink]="['stufen']" routerLinkActive="dropdown-active">Stufen</a>
-      <a class="dropdown-link" [routerLink]="['abteilungskomitee']" routerLinkActive="dropdown-active">Abteilungskomitee</a>
-      <a class="dropdown-link" [routerLink]="['elternkomitee']" routerLinkActive="dropdown-active">Elternkomitee</a>
-      <a class="dropdown-link" [routerLink]="['apv']" routerLinkActive="dropdown-active">APV</a>
+    <!-- Stufen with dropdown: straight to each Stufe -->
+    <div class="relative group">
+      <a class="nav-link flex items-center gap-1" routerLink="/stufen" routerLinkActive="active" ariaCurrentWhenActive="page">
+        Stufen
+        <span class="text-xs transition-transform duration-200 group-hover:rotate-180" aria-hidden="true">▾</span>
+      </a>
+      <div class="dropdown">
+        <a class="dropdown-link" routerLink="/stufen" routerLinkActive="dropdown-active" [routerLinkActiveOptions]="{ exact: true }">Übersicht</a>
+        <a class="dropdown-link" routerLink="/stufen/biber" routerLinkActive="dropdown-active">Biberstufe <span class="text-xs opacity-70 ml-1.5">4–7 Jahre</span></a>
+        <a class="dropdown-link" routerLink="/stufen/woelfe" routerLinkActive="dropdown-active">Wolfsstufe <span class="text-xs opacity-70 ml-1.5">6–11 Jahre</span></a>
+        <a class="dropdown-link" routerLink="/stufen/pfader" routerLinkActive="dropdown-active">Pfadistufe <span class="text-xs opacity-70 ml-1.5">11–15 Jahre</span></a>
+        <a class="dropdown-link" routerLink="/stufen/pio" routerLinkActive="dropdown-active">Piostufe</a>
+      </div>
     </div>
-  </div>
 
-  <div class="mr-6">
-    <a class="nav-link" [routerLink]="['aktivitaeten']" routerLinkActive="active">Aktivitäten</a>
-  </div>
+    <!-- Über uns with dropdown -->
+    <div class="relative group">
+      <a class="nav-link flex items-center gap-1" routerLink="/ueber-uns" routerLinkActive="active" ariaCurrentWhenActive="page">
+        Über uns
+        <span class="text-xs transition-transform duration-200 group-hover:rotate-180" aria-hidden="true">▾</span>
+      </a>
+      <div class="dropdown">
+        <a class="dropdown-link" routerLink="/ueber-uns" routerLinkActive="dropdown-active" [routerLinkActiveOptions]="{ exact: true }">Übersicht</a>
+        <a class="dropdown-link" routerLink="/leiterteam" routerLinkActive="dropdown-active">Leiterteam</a>
+        <a class="dropdown-link" routerLink="/pfadiheim" routerLinkActive="dropdown-active">Pfadiheim</a>
+        <a class="dropdown-link" routerLink="/abteilungskomitee" routerLinkActive="dropdown-active">Abteilungskomitee</a>
+        <a class="dropdown-link" routerLink="/elternkomitee" routerLinkActive="dropdown-active">Elternkomitee</a>
+        <a class="dropdown-link" routerLink="/apv" routerLinkActive="dropdown-active">APV</a>
+      </div>
+    </div>
 
-  <div class="mr-6">
-    <a class="nav-link" [routerLink]="['downloads']" routerLinkActive="active">Downloads</a>
-  </div>
-
-  <div class="mr-6">
-    <a class="nav-link" [routerLink]="['shop']" routerLinkActive="active">Shop</a>
-  </div>
-
-  <div>
-    <a class="nav-link" [routerLink]="['kontakt']" routerLinkActive="active">Kontakt</a>
-  </div>
-
+    <a class="nav-link" routerLink="/lager" routerLinkActive="active" ariaCurrentWhenActive="page">Lager</a>
+    <a class="nav-link" routerLink="/downloads" routerLinkActive="active" ariaCurrentWhenActive="page">Downloads</a>
+    <a class="nav-link" routerLink="/shop" routerLinkActive="active" ariaCurrentWhenActive="page">Shop</a>
+    <a class="nav-link" routerLink="/kontakt" routerLinkActive="active" ariaCurrentWhenActive="page">Kontakt</a>
   </div>
 </nav>

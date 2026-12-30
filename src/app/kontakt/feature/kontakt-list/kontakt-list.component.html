@@ -1,41 +1,44 @@
-<app-header>Pfadi Urstein - Kontakt</app-header>
+<app-header>Kontakt</app-header>
 
-<div class="p-6 lg:p-10 flex flex-col gap-8 max-w-5xl mx-auto">
+<div class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-6 md:my-10 flex flex-col gap-6 [&_section]:mx-0! [&_section]:my-0!">
 
   <!-- Top row: form + contacts -->
   <div class="flex flex-col lg:flex-row gap-6">
 
     <!-- Contact form -->
-    <app-page-card>
+    <app-page-card class="flex-1">
       <div class="p-6 flex flex-col gap-4 w-full">
-        <h2 class="text-2xl font-bold text-black">Nachricht senden</h2>
+        <h2 class="text-2xl md:text-3xl font-bold text-gray-900">{{ schnuppern() ? 'Schnupperbesuch anfragen' : 'Nachricht senden' }}</h2>
+        @if (schnuppern() && !sent()) {
+          <p class="text-sm text-gray-700">Ergänze den Vornamen und das Alter deines Kindes. Die Leitung meldet sich mit Datum, Treffpunkt und dem, was mitzunehmen ist.</p>
+        }
 
         @if (sent()) {
           <div class="bg-green-100 border border-green-400 text-green-800 rounded p-4 font-semibold text-center">
-            ✅ Nachricht gesendet! Wir melden uns bald.
+            Nachricht gesendet. Wir melden uns bald.
           </div>
         } @else {
           <form #f="ngForm" (ngSubmit)="submit()" class="flex flex-col gap-4">
           <label class="flex flex-col gap-1 text-sm font-medium text-gray-800">
             Name *
             <input type="text" name="name" [(ngModel)]="form.name" [disabled]="pending()" required
-              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
+              class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1)"
               placeholder="Vor- und Nachname" />
           </label>
           <label class="flex flex-col gap-1 text-sm font-medium text-gray-800">
             E-Mail *
             <input email type="email" name="email" [(ngModel)]="form.email" [disabled]="pending()" required
-              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
+              class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1)"
               placeholder="deine@email.ch" />
           </label>
           <label class="flex flex-col gap-1 text-sm font-medium text-gray-800">
             Nachricht *
             <textarea name="message" [(ngModel)]="form.message" [disabled]="pending()" required
               rows="5" placeholder="Deine Frage oder Nachricht..."
-              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1) resize-none"></textarea>
+              class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1) resize-none"></textarea>
           </label>
           <button type="submit" [disabled]="f.invalid || pending()"
-            class="bg-(--background1) text-white rounded py-2 px-6 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed self-start">
+            class="bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors disabled:opacity-40 disabled:cursor-not-allowed self-start">
             Senden
           </button>
           @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
@@ -47,46 +50,46 @@
     <!-- Contact addresses -->
     <app-page-card>
       <div class="p-6 flex flex-col gap-5 w-full lg:w-80 shrink-0">
-        <h2 class="text-2xl font-bold text-black">Kontaktadressen</h2>
+        <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Kontaktadressen</h2>
 
         <div class="flex flex-col gap-1">
           <p class="font-semibold text-sm">Pfadi Urstein Herisau</p>
-          <p class="text-gray-600 text-sm">Schwellbrunnerstrasse 25</p>
-          <p class="text-gray-600 text-sm">9100 Herisau</p>
+          <p class="text-gray-700 text-sm">Schwellbrunnerstrasse 25</p>
+          <p class="text-gray-700 text-sm">9100 Herisau</p>
         </div>
 
-        <hr class="border-gray-200" />
+        <hr class="border-black/15" />
 
         <div class="flex flex-col gap-3">
-          <p class="font-bold text-sm text-(--background1) uppercase tracking-wide">Abteilungsleitung</p>
+          <p class="font-bold text-sm text-(--urstein-red-ink) uppercase tracking-wide">Abteilungsleitung</p>
           @for (person of leaders(); track person.id) {
             <div class="flex flex-col gap-1">
               <p class="font-semibold text-sm">{{ person.name }} {{ person.pfadiname }}</p>
-              @if (person.email) { <a [href]="'mailto:'+person.email" class="text-xs hover:underline">{{ person.email }}</a> }
+              @if (person.email) { <a [href]="'mailto:'+person.email" class="text-sm underline break-all">{{ person.email }}</a> }
             </div>
           }
-          <a routerLink="/leiterteam" class="text-xs font-semibold text-(--background1) hover:underline">→ Ganzes Leiterteam ansehen</a>
+          <a routerLink="/leiterteam" class="text-sm font-semibold text-(--urstein-red-ink) underline">Ganzes Leiterteam ansehen</a>
         </div>
 
-        <hr class="border-gray-200" />
+        <hr class="border-black/15" />
 
         <div class="flex flex-col gap-2">
-          <p class="font-bold text-sm text-(--background1) uppercase tracking-wide">Elternkomitee</p>
+          <p class="font-bold text-sm text-(--urstein-red-ink) uppercase tracking-wide">Elternkomitee</p>
           @for (person of council(); track person.id) {
             <div class="flex flex-col gap-1">
               <p class="font-semibold text-sm">{{ person.name }} {{ person.pfadiname }}</p>
-              <p class="text-gray-600 text-xs">{{ person.funktion }}</p>
-              @if (person.email) { <a [href]="'mailto:'+person.email" class="text-xs hover:underline">{{ person.email }}</a> }
+              <p class="text-gray-700 text-xs">{{ person.funktion }}</p>
+              @if (person.email) { <a [href]="'mailto:'+person.email" class="text-sm underline break-all">{{ person.email }}</a> }
             </div>
           }
-          <a routerLink="/elternkomitee" class="text-xs font-semibold text-(--background1) hover:underline">→ Ganzes Elternkomitee ansehen</a>
+          <a routerLink="/elternkomitee" class="text-sm font-semibold text-(--urstein-red-ink) underline">Ganzes Elternkomitee ansehen</a>
         </div>
 
-        <hr class="border-gray-200" />
+        <hr class="border-black/15" />
 
         <div class="flex flex-col gap-1">
-          <p class="font-bold text-sm text-(--background1) uppercase tracking-wide">Webseite</p>
-          <a href="mailto:webmaster@pfadiherisau.ch" class="text-xs text-(--background1) hover:underline">webmaster@pfadiherisau.ch</a>
+          <p class="font-bold text-sm text-(--urstein-red-ink) uppercase tracking-wide">Webseite</p>
+          <a href="mailto:webmaster@pfadiherisau.ch" class="text-sm text-(--urstein-red-ink) underline">webmaster@pfadiherisau.ch</a>
         </div>
       </div>
     </app-page-card>
@@ -96,9 +99,9 @@
   <!-- Datenschutz -->
   <app-page-card>
     <div class="p-6 flex flex-col gap-3 w-full">
-      <h2 class="text-2xl font-bold text-black">Datenschutz</h2>
-      <p class="text-gray-700 text-sm leading-relaxed">Für unseren Vereinsalltag ist die Verwaltung von Personendaten unserer Vereinsmitgliedern erforderlich. Die Daten werden eigenwillig von den Mitgliedern über entsprechende Formulare angegeben.</p>
-      <p class="text-gray-700 text-sm leading-relaxed">Alle Mitglieder der Pfadi Herisau werden auch beim Pfadi Bund Schweiz (PBS) angemeldet. Die dafür benötigten Personendaten werden für diesen Zweck an den PBS weitergegeben.</p>
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Datenschutz</h2>
+      <p class="text-gray-700 text-sm leading-relaxed">Für unseren Vereinsalltag ist die Verwaltung von Personendaten unserer Vereinsmitglieder nötig. Die Daten geben die Mitglieder freiwillig über entsprechende Formulare an.</p>
+      <p class="text-gray-700 text-sm leading-relaxed">Alle Mitglieder der Pfadi Urstein werden auch bei der Pfadibewegung Schweiz (PBS) angemeldet. Die dafür benötigten Personendaten werden für diesen Zweck an die PBS weitergegeben.</p>
       <p class="text-gray-700 text-sm leading-relaxed">Deine Nachricht und Kontaktangaben werden an das Teampostfach übermittelt. Angaben aus An- und Abmeldungen werden für die Leitung gespeichert. Bestellungen bearbeitet die Bekleidungsstelle.</p>
       <a routerLink="/impressum" class="text-sm underline">Impressum und Datenschutz</a>
     </div>

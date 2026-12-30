@@ -40,3 +40,6 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+
+# Leader portraits: managed in WordPress user profiles, not in this public repo
+/src/assets/Pictures/Websitebilder/

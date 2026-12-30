@@ -1,7 +1,7 @@
-<app-header>Pfadi Urstein - Downloads</app-header>
+<app-header image="header-downloads">Downloads</app-header>
 
-<div class="p-6 lg:p-10 max-w-4xl mx-auto flex flex-col gap-4">
-  <h2 class="text-2xl font-semibold text-white mb-2">Dokumente</h2>
+<div class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-6 md:my-10 flex flex-col gap-4 [&_section]:mx-0! [&_section]:my-0!">
+  <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Dokumente</h2>
 
   <app-load-status [sources]="[downloads]" [empty]="!documents().length" />
   @for (doc of documents(); track doc.id) {
@@ -11,15 +11,15 @@
         <!-- Row -->
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4">
           <!-- PDF icon -->
-          <div class="shrink-0 w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center text-red-600 text-2xl font-bold select-none">
+          <div class="shrink-0 w-12 h-12 bg-white/70 rounded-lg flex items-center justify-center text-(--urstein-red-ink) text-xs font-bold tracking-wide select-none">
             PDF
           </div>
 
           <!-- Info -->
           <div class="flex-1 min-w-0">
-            <p class="font-semibold text-black truncate">{{ doc.title.rendered }}</p>
+            <p class="font-semibold text-gray-900 truncate">{{ doc.title.rendered }}</p>
 
-            <p class="text-xs text-gray-400 mt-0.5">{{ doc.date | swissDate }}</p>
+            <p class="text-xs text-gray-700 mt-0.5">{{ doc.date | swissDate }}</p>
           </div>
 
           <!-- Actions -->
@@ -27,15 +27,15 @@
             @if (doc.download_url && canPreview(doc.download_url)) {
             <button
               (click)="selected.set(selected() === doc.id ? null : doc.id)"
-              class="text-sm px-3 py-1.5 rounded border border-(--background1) text-(--background1) hover:bg-(--background1) hover:text-white transition-colors font-medium">
+              class="text-sm px-4 py-2 rounded-lg border-2 border-(--urstein-red-ink) text-(--urstein-red-ink) hover:bg-white/60 transition-colors font-semibold">
               {{ selected() === doc.id ? 'Schliessen' : 'Vorschau' }}
             </button>
             }
             <a
               [href]="doc.download_url"
               [download]="doc.title.rendered"
-              class="text-sm px-3 py-1.5 rounded bg-(--background1) text-white hover:opacity-80 transition-opacity font-medium">
-              ⬇ Download
+              class="text-sm px-4 py-2 rounded-lg border-2 border-(--background1) bg-(--background1) text-white hover:bg-(--urstein-red-dark) hover:border-(--urstein-red-dark) transition-colors font-semibold">
+              Herunterladen
             </a>
           </div>
         </div>
@@ -50,7 +50,7 @@
               title="{{ doc.title.rendered }}">
               <p class="text-sm text-gray-500 p-4">
                 Vorschau nicht verfügbar.
-                <a [href]="doc.download_url" class="text-(--background1) underline">PDF direkt öffnen</a>
+                <a [href]="doc.download_url" class="text-(--urstein-red-ink) underline">PDF direkt öffnen</a>
               </p>
             </iframe>
           </div>

@@ -1,15 +1,28 @@
 import { PageCardComponent } from '../../../shared/ui/page-card/page-card.component';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { WordpressApiService, publicApi } from '../../../shared/data/wordpress-api.service';
+import { StufenService } from '../../../ueber-uns/data/stufen.service';
 
 @Component({
   selector: 'app-kontakt-list',
   imports:[PageCardComponent, HeaderComponent, FormsModule, RouterLink], templateUrl:'./kontakt-list.component.html'})
-export class KontaktListComponent {
+export class KontaktListComponent implements OnInit {
   private readonly wp = inject(WordpressApiService);
+  private readonly stufenService = inject(StufenService);
+  /** Query parameters, e.g. /kontakt?thema=schnuppern&stufe=woelfe */
+  readonly thema = input<string>();
+  readonly stufe = input<string>();
+  readonly schnuppern = computed(() => this.thema() === 'schnuppern');
+
+  ngOnInit() {
+    if (!this.schnuppern()) return;
+    const stufe = this.stufenService.getById(this.stufe() ?? '');
+    this.form.message = `Hallo zusammen\n\nMein Kind möchte gerne ${stufe ? 'bei der ' + stufe.name + ' ' : ''}schnuppern.\n`
+      + 'Vorname des Kindes: \nAlter: \n\nVielen Dank und freundliche Grüsse';
+  }
   readonly leaders = computed(() => this.wp.leiterteam().filter(p => p.funktion === 'Abteilungsleitung'));
   readonly council = computed(() => this.wp.council().filter(p => p.funktion === 'Präsidium'));
   form = {name:'', email:'', message:''};

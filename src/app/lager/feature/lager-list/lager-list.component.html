@@ -1,15 +1,27 @@
-<app-header>Lager</app-header>
+<app-header image="header-lager">Lager</app-header>
 <app-page-card>
   <div class="p-6 md:p-8">
+    <section class="mb-10 space-y-3 text-gray-700">
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Unsere Lager im Jahr</h2>
+      <p>Lager sind für viele der Höhepunkt des Pfadijahres: Tage und Nächte draussen, gemeinsam kochen, bauen und spielen.</p>
+      <ul class="list-disc pl-6 space-y-1">
+        <li><strong>Schlittelweekend</strong> (Anfang Jahr): Wolfsstufe, Übernachtung in einem Haus</li>
+        <li><strong>Snowflakeweekend</strong>: Pfadistufe, wenn möglich an einer Skipiste</li>
+        <li><strong>Pfingstlager (PfiLa)</strong>: Pfingstsamstag bis Pfingstmontag im Zelt, Wolfs- und Pfadistufe. Die Biber kommen zu Besuch.</li>
+        <li><strong>Sommerlager (SoLa)</strong>: alle zwei Jahre eine Woche in den Sommerferien im Zelt, Wolfs- und Pfadistufe</li>
+        <li><strong>Herbstlager (HeLa)</strong>: in den Jahren ohne SoLa eine Woche in den Herbstferien in einem Lagerhaus</li>
+      </ul>
+      <p>Für jedes Lager gibt es eine Anmeldung und ein Notfallblatt. Beides und die letzten Infos findest du beim jeweiligen Lager unten oder unter <a class="underline" routerLink="/downloads">Downloads</a>. Fragen? <a class="underline" routerLink="/kontakt">Schreib uns</a>.</p>
+    </section>
     <app-load-status [sources]="[wp.camps,wp.groups]" />
     @for (section of [{title:'Kommende Lager',camps:upcoming()},{title:'Vergangene Lager',camps:past()}]; track section.title) {
       <section class="mb-10">
-        <h2 class="text-2xl font-bold text-gray-800 mb-4">{{ section.title }}</h2>
+        <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{{ section.title }}</h2>
         <div class="flex flex-col gap-4">
           @for (camp of section.camps; track camp.id) {
             <article class="bg-white rounded-xl shadow-md p-6 hover:shadow-lg transition-shadow">
-              <h3 class="text-xl font-bold text-gray-800 mb-2"><a [routerLink]="camp.link">{{ camp.title.rendered }}</a></h3>
-              <p class="text-blue-700 font-semibold text-sm mb-1">{{ camp.meta.start_date | swissDate }} – {{ camp.meta.end_date | swissDate }}</p>
+              <h3 class="text-xl font-bold text-gray-900 mb-2"><a class="hover:underline" [routerLink]="camp.link">{{ camp.title.rendered }}</a></h3>
+              <p class="text-(--urstein-red-ink) font-semibold text-sm mb-1">{{ camp.meta.start_date | swissDate }} – {{ camp.meta.end_date | swissDate }}</p>
               @if (groupsForCamp(camp.id).length) { <p class="text-gray-600 text-sm mb-2">Gruppen: {{ groupsForCamp(camp.id).join(', ') }}</p> }
               @if (camp.meta.description) { <p class="text-gray-700 mt-2">{{ camp.meta.description }}</p> }
             </article>

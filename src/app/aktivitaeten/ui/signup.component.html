@@ -1,13 +1,13 @@
 <app-page-card>
     <div class="p-4 md:p-8">
         <div class="flex items-center gap-3 mb-6">
-            <div class="w-2 h-8 bg-blue-600 rounded-full"></div>
-            <h2 class="text-3xl font-bold text-gray-800">Anmeldung zur Aktivität</h2>
+            <div class="w-2 h-8 bg-(--background1) rounded-full"></div>
+            <h2 class="text-2xl md:text-3xl font-bold text-gray-900">An- oder Abmeldung zur Aktivität</h2>
         </div>
 
         @if (state() !== 'ready') {
           <p role="status" class="text-green-700 font-semibold">Deine {{ state() === 'yes' ? 'Anmeldung' : 'Abmeldung' }} wurde gespeichert.</p>
-          <button type="button" class="mt-3 text-sm text-blue-700 underline" (click)="state.set('ready')">Weitere Rückmeldung</button>
+          <button type="button" class="mt-3 text-sm text-(--urstein-red-ink) font-semibold underline" (click)="state.set('ready')">Weitere Rückmeldung</button>
         } @else {
         <form #f="ngForm" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
@@ -17,19 +17,19 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1" for="signup-name">Vorname &amp; Nachname</label>
                     <input type="text" id="signup-name" name="name" [(ngModel)]="name" required maxlength="64" placeholder="z.B. Max Muster"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all">
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-(--background1) focus:outline-none">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1" for="signup-nickname">Pfadiname (falls vorhanden)</label>
                     <input type="text" id="signup-nickname" name="nickname" [(ngModel)]="nickname" maxlength="64" placeholder="z.B. Nemo"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all">
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-(--background1) focus:outline-none">
                 </div>
 
                 @if (choices().length) {
                   <div><label for="signup-group" class="block text-sm font-medium text-gray-700 mb-1">Stufe</label>
                     <select id="signup-group" name="group" [disabled]="pending()" [ngModel]="groupId()" (ngModelChange)="groupChange.emit($event)"
-                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
+                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-(--background1) focus:outline-none bg-white">
                       @for (choice of choices(); track choice.id) { <option [ngValue]="choice.id">{{ choice.title }}</option> }
                     </select>
                   </div>
@@ -40,19 +40,19 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1" for="signup-comment">Bemerkungen (Allergien etc.)</label>
                     <textarea id="signup-comment" name="comment" [(ngModel)]="comment" maxlength="512" rows="1" placeholder="Besonderheiten..."
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"></textarea>
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-(--background1) focus:outline-none"></textarea>
                 </div>
-                <label class="mr-4"><input type="radio" name="attends" [value]="true" [(ngModel)]="attends"> Ich komme</label>
-                <label><input type="radio" name="attends" [value]="false" [(ngModel)]="attends"> Ich komme nicht</label>
+                <label class="mr-4 inline-flex items-center gap-2"><input class="accent-(--background1) w-4 h-4" type="radio" name="attends" [value]="true" [(ngModel)]="attends"> Ich komme</label>
+                <label class="inline-flex items-center gap-2"><input class="accent-(--background1) w-4 h-4" type="radio" name="attends" [value]="false" [(ngModel)]="attends"> Ich komme nicht</label>
             </div>
 
             <div
-                class="md:col-span-2 mt-4 bg-gray-50 p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
-                <p class="text-sm text-gray-500">
+                class="md:col-span-2 mt-4 bg-white/60 p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
+                <p class="text-sm text-gray-700">
                     Mit dem Absenden bestätige ich die Richtigkeit der Angaben für {{ eventTitle() }} am {{ start() | swissDate }}.
                 </p>
                 <button type="submit" [disabled]="pending() || f.invalid || !name.trim()"
-                    class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-full shadow-lg transform hover:scale-105 transition-all">
+                    class="w-full md:w-auto bg-(--background1) hover:bg-(--urstein-red-dark) text-white font-semibold py-3 px-8 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                     {{ attends ? 'Definitiv anmelden' : 'Definitiv abmelden' }}
                 </button>
             </div>

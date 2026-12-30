@@ -1,15 +1,43 @@
-<div class="container">
-  <footer class="py-3 my-4">
-    <ul class="nav flex flex-wrap justify-center gap-x-4 gap-y-1 border-b pb-3 mb-3">
-      @for (link of links; track link[0]) {
-        <li class="nav-item"><a class="text-body-secondary" [routerLink]="link[0]">{{ link[1] }}</a></li>
-      }
-      <li class="nav-item"><a href="/wp-admin/">Login</a></li>
-    </ul>
-    <a
-      routerLink="/kontakt"
-      class="text-center text-body-secondary link-underline link-underline-opacity-0"
-      >© Pfadi Urstein Herisau</a
-    >
-  </footer>
-</div>
+<footer class="bg-(--background1) text-white mt-12">
+  <div class="max-w-6xl mx-auto px-6 py-10 grid gap-8 md:grid-cols-3">
+    <div class="space-y-3">
+      <a routerLink="/" class="flex items-center gap-3 font-bold text-lg">
+        <img src="assets/Pictures/logo-nav.png" alt="" class="h-12 w-auto" width="55" height="48">
+        Pfadi Urstein Herisau
+      </a>
+      <address class="not-italic text-sm text-white/90 leading-relaxed">
+        Pfadi Urstein Herisau<br>
+        Schwellbrunnerstrasse 25<br>
+        9100 Herisau
+      </address>
+    </div>
+
+    <div class="text-sm space-y-2">
+      <h2 class="font-sans font-semibold uppercase tracking-wide text-white/80 text-xs">Für Familien</h2>
+      <ul class="space-y-1.5">
+        <li><a class="hover:underline" routerLink="/aktivitaeten">Nächste Aktivitäten</a></li>
+        <li><a class="hover:underline" routerLink="/schnuppern">Schnuppern</a></li>
+        <li><a class="hover:underline" routerLink="/lager">Lager</a></li>
+        <li><a class="hover:underline" routerLink="/kontakt">Kontakt</a></li>
+      </ul>
+    </div>
+
+    <div class="text-sm space-y-2">
+      <h2 class="font-sans font-semibold uppercase tracking-wide text-white/80 text-xs">Mehr</h2>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-1.5 w-fit">
+        @for (link of links; track link[0]) {
+          <li><a class="hover:underline" [routerLink]="link[0]">{{ link[1] }}</a></li>
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="max-w-6xl mx-auto px-6">
+    <div class="border-t border-white/25 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-white/85">
+      <p>© {{ year }} Pfadi Urstein Herisau</p>
+      <ul class="flex flex-wrap gap-x-6 gap-y-2">
+        <li><a class="hover:underline" routerLink="/impressum">Impressum und Datenschutz</a></li>
+        <li><a class="hover:underline" href="/wp-admin/">Login für Leitende</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 @Component({
   selector: 'app-header',
@@ -7,5 +7,12 @@ import { Component } from '@angular/core';
   styleUrl: './header.component.css'
 })
 export class HeaderComponent {
+  /** Photo in assets/Pictures without the -1280/-2560 suffix, one per page */
+  readonly image = input('header-zelte');
+  /** CSS object-position to keep the subject in view */
+  readonly position = input('50% 55%');
 
+  readonly src = computed(() => `assets/Pictures/${this.image()}-1280.jpg`);
+  readonly srcset = computed(() =>
+    `assets/Pictures/${this.image()}-1280.jpg 1280w, assets/Pictures/${this.image()}-2560.jpg 2560w`);
 }

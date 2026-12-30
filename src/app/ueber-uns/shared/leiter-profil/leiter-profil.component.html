@@ -9,7 +9,7 @@
         [alt]="person().name"
         class="w-full h-44 object-cover rounded"
       />
-      } @else { <span class="w-full h-44 rounded bg-black/5 flex items-center justify-center text-3xl" aria-hidden="true">⚜</span> }
+      } @else { <span class="w-full h-44 rounded bg-white/60 flex items-center justify-center" aria-hidden="true"><img src="assets/Pictures/logo-nav.png" alt="" class="h-16 w-auto opacity-70"></span> }
       @if (isStufenleiter()) {
         <span class="bg-(--background1) text-white text-xs px-2 py-0.5 rounded-full font-semibold">
           Stufenleiter
@@ -23,15 +23,15 @@
     <div [attr.aria-hidden]="!flipped()" class="flip-card-back flex flex-col justify-center gap-2 p-4 text-black">
       <p class="font-bold text-sm">{{ person().funktion }}</p>
       <hr class="border-white/30" />
-      @if (person().beruf) { <p class="text-xs">🎒 Beruf: {{ person().beruf }}</p> }
-      @if (person().seitPfadi) { <p class="text-xs">🏕️ In der Pfadi seit {{ person().seitPfadi }}</p> }
-      @if (person().seitLeiter) { <p class="text-xs">⚜️ Leiter seit {{ person().seitLeiter }}</p> }
+      @if (person().beruf) { <p class="text-xs"><span class="font-semibold">Beruf:</span> {{ person().beruf }}</p> }
+      @if (person().seitPfadi) { <p class="text-xs"><span class="font-semibold">In der Pfadi seit</span> {{ person().seitPfadi }}</p> }
+      @if (person().seitLeiter) { <p class="text-xs"><span class="font-semibold">Leitend seit</span> {{ person().seitLeiter }}</p> }
 
         @if (person().email) {
-          <p class="text-xs">✉️ {{ person().email }}</p>
+          <p class="text-xs break-all"><span class="font-semibold">E-Mail:</span> {{ person().email }}</p>
         }
         @if (person().telefon) {
-          <p class="text-xs">📞 {{ person().telefon }}</p>
+          <p class="text-xs"><span class="font-semibold">Telefon:</span> {{ person().telefon }}</p>
         }
     </div>
 

@@ -1,14 +1,12 @@
-<div class="relative w-full overflow-hidden bg-gray-100 shadow-lg mb-8">
-  <div class="relative aspect-21/9 md:aspect-3/1 w-full">
-    <img src="assets/Pictures/bergsee.jpg"
-      class="absolute inset-0 w-full h-full object-cover" alt="" />
+<header class="relative w-full overflow-hidden bg-gray-900 h-48 sm:h-64 md:h-80">
+  <img [src]="src()" [attr.srcset]="srcset()" sizes="100vw" alt="" fetchpriority="high"
+    [style.object-position]="position()" class="absolute inset-0 w-full h-full object-cover" />
 
-    <div class="absolute inset-0 bg-black/20"></div>
+  <div class="absolute inset-0 bg-black/40"></div>
 
-    <div class="absolute inset-0 flex items-center justify-center">
-      <h1 class="text-white text-3xl md:text-5xl font-bold drop-shadow-lg">
-        <ng-content></ng-content>
-      </h1>
-    </div>
+  <div class="absolute inset-0 flex items-center justify-center px-5">
+    <h1 class="font-serif text-white text-center text-3xl sm:text-4xl md:text-6xl font-bold leading-tight drop-shadow-lg">
+      <ng-content></ng-content>
+    </h1>
   </div>
-</div>
+</header>

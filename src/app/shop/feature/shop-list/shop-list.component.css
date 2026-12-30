@@ -1,2 +1,5 @@
+@reference "../../../../styles.css";
 
-.size-selected { background-color:var(--background1); color:white }
+.size-selected {
+  @apply bg-(--background1) text-white;
+}

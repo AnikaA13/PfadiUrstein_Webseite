@@ -1,0 +1,12 @@
+<section class="bg-[#1c1717] text-white">
+  <ul class="max-w-4xl mx-auto px-6 py-7 md:py-9 grid grid-cols-3 gap-4 text-center list-none">
+    @for (stat of stats(); track stat.label; let i = $index) {
+      <li>
+        <p class="font-serif text-3xl md:text-4xl font-bold text-(--secondary)" aria-hidden="true">{{ stat.prefix }}{{ value(i) }}{{ stat.suffix }}</p>
+        <p class="font-serif text-sm md:text-base mt-1">
+          <span class="sr-only">{{ stat.prefix }}{{ stat.value }}{{ stat.suffix }} </span>{{ stat.label }}
+        </p>
+      </li>
+    }
+  </ul>
+</section>

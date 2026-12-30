@@ -1,22 +1,38 @@
 @import "tailwindcss";
 
+@theme {
+  /* Serif for big headings, like the inspiration page */
+  --font-serif: "Noto Serif", Georgia, serif;
+}
+
 :root {
   --background1: #995052;
   --secondary: #c8aba4;
+  /* Urstein red for identity; the dark shade is for text, active states and hover (8:1 on white) */
+  --urstein-red-dark: #7f3f41;
+  --surface: #fbf7f6;
+  /* Red for text and outlines on the beige cards (5.3:1 on --secondary) */
+  --urstein-red-ink: #5e2b2d;
 }
 
 html,
 body {
-  margin: 0;
-  padding: 0;
-  background-color: var(--background1);
-  height: 100%;
+  @apply m-0 p-0 h-full bg-(--background1);
 }
 
 a {
-  cursor: pointer;
+  @apply cursor-pointer;
 }
 
-.pointer {
-  cursor: pointer;
+/* Anchor targets stay clear of the fixed navbar */
+html {
+  @apply scroll-pt-16;
+}
+
+/* Page and section titles share the serif, card titles (h3) stay sans */
+@layer base {
+  h1,
+  h2 {
+    @apply font-serif;
+  }
 }

@@ -1,35 +1,48 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
+/** One slide = one photo, one theme, one button */
+export interface Slide {
+  /** File name in assets/Pictures without the -1280/-2560 suffix */
+  image: string;
+  alt: string;
+  /** CSS object-position, so faces stay visible when the photo is cropped */
+  position?: string;
+  title: string;
+  text: string;
+  button: string;
+  path: string;
+  fragment?: string;
+}
 
 @Component({
   selector: 'app-carousel',
-  standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './carousel.component.html',
 })
 export class CarouselComponent {
-  slides = [
-    {
-      url: 'assets/Pictures/bergsee.jpg',
-      title: 'Bergsee',
-    },
-    {
-      url: 'assets/Pictures/wald.jpg',
-      title: 'Wald',
-    },
-  ];
-  currentIndex = 0;
+  readonly slides = input.required<Slide[]>();
+  /** Milliseconds per slide when playing automatically */
+  readonly interval = input(7000);
 
-  next() {
-    this.currentIndex = (this.currentIndex + 1) % this.slides.length;
+  readonly current = signal(0);
+  readonly userPaused = signal(false);
+  readonly hovered = signal(false);
+  readonly focused = signal(false);
+  readonly paused = computed(() => this.userPaused() || this.hovered() || this.focused());
+  /** No automatic slide changes for people who asked their system for reduced motion */
+  readonly autoplay = typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  constructor() {
+    if (!this.autoplay) return;
+    const timer = setInterval(() => { if (!this.paused()) this.next(); }, this.interval());
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  prev() {
-    this.currentIndex =
-      (this.currentIndex - 1 + this.slides.length) % this.slides.length;
-  }
+  src(slide: Slide) { return `assets/Pictures/${slide.image}-1280.jpg`; }
+  srcset(slide: Slide) { return `assets/Pictures/${slide.image}-1280.jpg 1280w, assets/Pictures/${slide.image}-2560.jpg 2560w`; }
 
-  goToSlide(index: number) {
-    this.currentIndex = index;
-  }
+  next() { this.current.update(i => (i + 1) % this.slides().length); }
+  prev() { this.current.update(i => (i - 1 + this.slides().length) % this.slides().length); }
+  goTo(index: number) { this.current.set(index); }
 }

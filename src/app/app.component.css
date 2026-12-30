@@ -1,7 +1,10 @@
-:root {
-  --background1: #995052;
+@reference "../styles.css";
+
+/* Sticky footer: the footer sits at the bottom even when a page is short */
+:host {
+  @apply flex flex-col min-h-dvh;
 }
 
 * {
-  background-color: var(--background1);
+  @apply bg-(--background1);
 }

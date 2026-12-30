@@ -1,3 +1,9 @@
+@reference "../../../../styles.css";
+
+:host {
+  @apply block min-w-0;
+}
+
 .bg {
-  background-color: var(--secondary);
+  @apply bg-(--secondary);
 }

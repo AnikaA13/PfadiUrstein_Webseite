@@ -1,6 +1,38 @@
-<app-header>Zum ersten Mal in die Pfadi</app-header><app-page-card><main class="p-6 md:p-8 space-y-4 text-gray-700">
-  <p>Du möchtest einen Samstagnachmittag mit uns verbringen? Schau bei den <a class="underline" routerLink="/stufen">Stufen</a>, welche Gruppe zu deinem Alter passt.</p>
-  <h2 class="text-2xl font-bold">Vor der ersten Aktivität</h2>
-  <p>Schreib der <a class="underline" routerLink="/kontakt">Abteilungsleitung</a> und gib das Alter des Kindes an. Die Leitung hilft dir, einen passenden Termin zu finden.</p>
-  <p>Unter <a class="underline" routerLink="/aktivitaeten">Aktivitäten</a> stehen Treffpunkt, Zeit und Ausrüstung. Dort kannst du der Leitung auch mitteilen, ob du kommst.</p>
+<app-header image="header-schnuppern" position="50% 40%">Schnuppern</app-header>
+<app-page-card><main class="p-6 md:p-8 space-y-6 text-gray-700">
+  <section class="space-y-3">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Komm vorbei und probier die Pfadi aus</h2>
+    <p>Dein Kind möchte die Pfadi kennenlernen? Es kann an einem Samstagnachmittag unverbindlich mitmachen. Schreib uns kurz, dann sagen wir dir, wann und wo die nächste passende Aktivität stattfindet.</p>
+    <a routerLink="/kontakt" [queryParams]="{thema: 'schnuppern'}"
+      class="inline-block bg-(--background1) text-white font-semibold rounded-lg px-5 py-2.5 hover:bg-(--urstein-red-dark) transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--background1)">
+      Schnupperbesuch anfragen
+    </a>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Welche Stufe passt?</h2>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 list-none p-0">
+      @for (stufe of stufen(); track stufe.id) {
+        <li class="bg-white rounded-xl shadow p-4 border-l-4 flex flex-col gap-2" [style.border-color]="stufe.color">
+          <h3 class="text-lg font-bold text-gray-800">{{ stufe.name }}</h3>
+          <p class="text-sm">{{ stufe.ageRange }}</p>
+          <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <a class="underline" [routerLink]="['/stufen', stufe.id]">Mehr zur {{ stufe.name }}</a>
+            <a class="underline font-semibold" routerLink="/kontakt" [queryParams]="{thema: 'schnuppern', stufe: stufe.id}">Hier schnuppern</a>
+          </div>
+        </li>
+      }
+    </ul>
+    <p>Bei 6 oder 7 Jahren passen manchmal Biber und Wölfe. Schreib uns einfach das Alter deines Kindes, die Abteilungsleitung hilft dir bei der Wahl.</p>
+  </section>
+
+  <section class="space-y-3">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">So geht es weiter</h2>
+    <ol class="list-decimal pl-6 space-y-2">
+      <li>Du schickst uns über das Kontaktformular den Vornamen und das Alter deines Kindes. Einen Pfadinamen braucht es dafür nicht.</li>
+      <li>Die Leitung meldet sich bei dir mit Datum, Treffpunkt und dem, was dein Kind mitnehmen soll.</li>
+      <li>Dein Kind kommt am Samstag vorbei, am besten mit wetterfesten Kleidern und guten Schuhen, denn wir sind meistens draussen.</li>
+    </ol>
+    <p>Die aktuellen Treffpunkte und Zeiten aller Gruppen findest du auch unter <a class="underline" routerLink="/aktivitaeten">Aktivitäten</a>.</p>
+  </section>
 </main></app-page-card>

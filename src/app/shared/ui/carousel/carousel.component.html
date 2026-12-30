@@ -1,38 +1,55 @@
-<div class="relative w-full overflow-hidden bg-gray-100 shadow-lg">
+<section class="relative w-full h-[22rem] md:h-[28rem] overflow-hidden bg-gray-900"
+  aria-roledescription="Karussell" aria-label="Themen der Pfadi Urstein"
+  (mouseenter)="hovered.set(true)" (mouseleave)="hovered.set(false)"
+  (focusin)="focused.set(true)" (focusout)="focused.set(false)">
 
-  <div class="flex flex-nowrap transition-transform duration-700 ease-in-out"
-    [style.transform]="'translateX(-' + (currentIndex * 100) + '%)'">
+  @for (slide of slides(); track slide.image; let i = $index) {
+    @let active = i === current();
+    <div role="group" aria-roledescription="Folie" [attr.aria-label]="(i + 1) + ' von ' + slides().length + ': ' + slide.title"
+      [attr.aria-hidden]="!active" [attr.inert]="active ? null : ''"
+      class="absolute inset-0 transition-opacity duration-1000 ease-in-out motion-reduce:transition-none"
+      [class.opacity-100]="active" [class.opacity-0]="!active" [class.z-10]="active">
+      <img [src]="src(slide)" [attr.srcset]="srcset(slide)" sizes="100vw" [alt]="slide.alt"
+        [attr.loading]="i === 0 ? 'eager' : 'lazy'" [attr.fetchpriority]="i === 0 ? 'high' : null"
+        [style.object-position]="slide.position" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-black/45"></div>
 
-    @for (slide of slides; track slide.url) {
-    <div class="w-full shrink-0">
-      <div class="relative aspect-21/9 md:aspect-3/1 w-full">
-        <img [src]="slide.url" [alt]="slide.title" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="relative h-full flex flex-col items-center justify-center text-center px-6 pb-10">
+        <p class="text-white/85 text-xs md:text-sm font-semibold uppercase tracking-[0.25em]">Pfadi Urstein Herisau</p>
+        <h2 class="font-serif text-white text-4xl md:text-6xl font-bold mt-2 drop-shadow-lg transition-all duration-700 delay-200 motion-reduce:transition-none"
+          [class.translate-y-0]="active" [class.translate-y-3]="!active" [class.opacity-0]="!active">{{ slide.title }}</h2>
+        <p class="text-white/95 text-base md:text-lg mt-3 max-w-xl drop-shadow">{{ slide.text }}</p>
+        <a [routerLink]="slide.path" [fragment]="slide.fragment"
+          class="mt-6 bg-white text-gray-900 uppercase tracking-widest text-xs md:text-sm font-bold px-6 py-3 rounded shadow-md hover:bg-gray-100 transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+          {{ slide.button }}
+        </a>
       </div>
     </div>
-    }
-  </div>
+  }
 
-  <button (click)="prev()"
-    class="absolute top-1/2 left-4 -translate-y-1/2 z-10 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-sm transition-all"
-    aria-label="Vorheriges Bild">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
-    </svg>
-  </button>
-
-  <button (click)="next()"
-    class="absolute top-1/2 right-4 -translate-y-1/2 z-10 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-sm transition-all"
-    aria-label="Nächstes Bild">
-    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-    </svg>
-  </button>
-
-  <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex space-x-3">
-    @for (slide of slides; track slide.url; let i = $index) {
-    <button (click)="goToSlide(i)" [attr.aria-label]="'Bild ' + (i + 1)" [class]="i === currentIndex ? 'bg-white w-8' : 'bg-white/50 w-3'"
-      class="h-1.5 rounded-full transition-all duration-500">
+  <div class="absolute z-20 bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3">
+    <button type="button" (click)="prev()" aria-label="Vorheriges Thema"
+      class="text-white/90 hover:text-white p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-white">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
     </button>
+    @for (slide of slides(); track slide.image; let i = $index) {
+      <button type="button" (click)="goTo(i)" [attr.aria-label]="'Thema ' + (i + 1) + ': ' + slide.title" [attr.aria-current]="i === current()"
+        [class]="i === current() ? 'bg-white w-7' : 'bg-white/55 w-2.5 hover:bg-white/80'"
+        class="h-2.5 rounded-full transition-all duration-500"></button>
+    }
+    <button type="button" (click)="next()" aria-label="Nächstes Thema"
+      class="text-white/90 hover:text-white p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-white">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </button>
+    @if (autoplay) {
+      <button type="button" (click)="userPaused.set(!userPaused())" [attr.aria-label]="userPaused() ? 'Automatischen Wechsel starten' : 'Automatischen Wechsel anhalten'"
+        class="text-white/90 hover:text-white p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-white">
+        @if (userPaused()) {
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>
+        } @else {
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+        }
+      </button>
     }
   </div>
-</div>
+</section>

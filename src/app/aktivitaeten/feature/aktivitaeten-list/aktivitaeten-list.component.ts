@@ -10,10 +10,10 @@ import { EventService, GroupWithNextEvent } from '../../data/event.service';
 import { SignupComponent } from '../../ui/signup.component';
 
 const stages = {
-  biber: {title:'Biberstufe', color:'var(--color-red-500)', badge:'bg-red-100 text-red-600', icon:'🦦'},
-  woelfe: {title:'Wolfsstufe', color:'var(--color-orange-400)', badge:'bg-orange-100 text-orange-600', icon:'🐺'},
-  pfader: {title:'Pfadistufe', color:'var(--color-green-600)', badge:'bg-green-100 text-green-600', icon:'⚜️'},
-  pio: {title:'Piostufe', color:'var(--color-purple-600)', badge:'bg-purple-100 text-purple-600', icon:'⚜️'},
+  biber: {title:'Biberstufe', color:'var(--color-red-500)', badge:'bg-red-100 text-red-600'},
+  woelfe: {title:'Wolfsstufe', color:'var(--color-orange-400)', badge:'bg-orange-100 text-orange-600'},
+  pfader: {title:'Pfadistufe', color:'var(--color-green-600)', badge:'bg-green-100 text-green-600'},
+  pio: {title:'Piostufe', color:'var(--color-purple-600)', badge:'bg-purple-100 text-purple-600'},
 };
 
 @Component({
@@ -39,8 +39,7 @@ export class AktivitaetenListComponent {
     });
     const mapped = new Set(Object.values(STUFE_GROUP_IDS).flat());
     return [...known, ...groups.filter(item => !mapped.has(item.group.id)).map(item => card({
-      title:item.group.title, color:item.group.color || '#995052', badge:'bg-gray-100', icon:'⚜️',
-    }, [item]))];
+      title:item.group.title, color:item.group.color || '#995052', badge:'bg-gray-100'}, [item]))];
   });
   readonly choices = computed(() => this.cards().flatMap(({stage, members}) => members
     .filter(item => item.nextEvent)

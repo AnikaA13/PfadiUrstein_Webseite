@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
   styleUrl: './footer.component.css',
 })
 export class FooterComponent {
-  readonly links = [['/schnuppern','Schnuppern'],['/lager','Lager'],['/pfadiheim','Pfadiheim'],['/kalender','Kalender'],
-    ['/bilder','Bilder'],['/wiki','Pfadi ABC'],['/jubilaeum','Jubiläum'],['/suche','Suche'],['/impressum','Impressum und Datenschutz']];
+  readonly year = new Date().getFullYear();
+  readonly links = [['/pfadiheim','Pfadiheim'],['/kalender','Kalender'],['/downloads','Downloads'],['/shop','Shop'],
+    ['/bilder','Bilder'],['/wiki','Pfadi ABC'],['/jubilaeum','Jubiläum'],['/suche','Suche']];
 }

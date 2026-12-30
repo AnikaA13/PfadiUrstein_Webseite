@@ -97,7 +97,7 @@ function profiles($council) {
         $id = $user->ID;
         $role = array_key_first(array_intersect_key($roles, array_flip($user->roles)));
         $group = (int)get_user_meta($id, 'group', true);
-        $stufen = [2=>'Biberstufe',3=>'Wolfsstufe',4=>'Wolfsstufe',5=>'Pfaderstufe',6=>'Piostufe'];
+        $stufen = [2=>'Biberstufe',3=>'Wolfsstufe',4=>'Wolfsstufe',5=>'Pfadistufe',6=>'Piostufe'];
         if (!$council && $role !== 'president' && !$group) continue;
         $public = (array)get_user_meta($id, 'urstein_public_fields', true);
         $meta = function ($key) use ($id, $public) {

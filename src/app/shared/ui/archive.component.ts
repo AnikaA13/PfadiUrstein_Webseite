@@ -14,17 +14,17 @@ interface Archive { title:string; entries:Entry[] }
 
 @Component({
   imports: [HeaderComponent, PageCardComponent, RouterLink, FormsModule, LoadStatusComponent],
-  template: `<app-header>{{ result.hasValue() ? result.value().title : title }}</app-header><app-page-card><main class="p-6 md:p-8 space-y-4 text-gray-700">
+  template: `<app-header>{{ result.hasValue() ? result.value().title : title }}</app-header><app-page-card><main class="p-6 md:p-10 space-y-4 text-gray-800">
     @if (page === 'wiki') {
       <app-load-status [sources]="[facts]" [empty]="!facts().length" />
       @for (fact of facts(); track fact.id) { <p><a class="underline" [routerLink]="fact.link">{{ fact.title.rendered }}</a></p> }
-      @for (fact of facts(); track fact.id) { <article [id]="'fact'+fact.id"><h2 class="text-xl font-bold text-gray-800">{{ fact.title.rendered }}</h2>
+      @for (fact of facts(); track fact.id) { <article [id]="'fact'+fact.id"><h2 class="text-2xl font-bold text-gray-900">{{ fact.title.rendered }}</h2>
         <div [innerHTML]="fact.content.rendered"></div>@if (fact.image) { <img [src]="fact.image" alt="" loading="lazy"> }</article> }
     } @else {
       
-      @if (page === 'suche') { <form action="/suche" method="get" class="flex flex-wrap items-end gap-3"><label>Suchbegriff <input class="block bg-white border border-gray-300 rounded px-3 py-2" name="q" [value]="query().get('q') || ''" required></label><button class="rounded bg-(--background1) text-white px-4 py-2">Suchen</button></form> }
+      @if (page === 'suche') { <form action="/suche" method="get" class="flex flex-wrap items-end gap-3"><label>Suchbegriff <input class="block bg-white border border-gray-300 rounded-lg px-3 py-2" name="q" [value]="query().get('q') || ''" required></label><button class="bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors">Suchen</button></form> }
       @if (result.isLoading()) { <p role="status">Wird geladen …</p> }
-      @else if (result.error()) { @if (missing()) { <p>Galerie nicht gefunden.</p> } @else { <p role="alert">Laden fehlgeschlagen. <button (click)="result.reload()">Erneut versuchen</button></p> } }
+      @else if (result.error()) { @if (missing()) { <p>Galerie nicht gefunden.</p> } @else { <p role="alert">Laden fehlgeschlagen. <button type="button" class="bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors" (click)="result.reload()">Erneut versuchen</button></p> } }
       @else if (result.hasValue()) {
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">@for (entry of result.value().entries; track entry.url) {
           <a class="underline" [href]="entry.url">@if (entry.thumbnail) { <img loading="lazy" [src]="entry.thumbnail" [alt]="entry.alt || 'Foto in Originalgrösse öffnen'"> } @else { {{ entry.title }} }</a>

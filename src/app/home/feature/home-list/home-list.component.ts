@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CarouselComponent } from '../../../shared/ui/carousel/carousel.component';
+import { CarouselComponent, Slide } from '../../../shared/ui/carousel/carousel.component';
 import { PageCardComponent } from '../../../shared/ui/page-card/page-card.component';
 import { HomeService } from '../../data/home.service';
 import { SwissDatePipe } from '../../../shared/ui/swiss-date.pipe';
@@ -17,4 +17,23 @@ export class HomeListComponent {
   readonly wp = inject(WordpressApiService);
   readonly homeService = inject(HomeService);
   readonly feedItems   = this.homeService.feedItems;
+
+  /** Homepage slider: one photo, one theme, one button per slide */
+  readonly slides: Slide[] = [
+    { image: 'hero-gruppe-urstein', position: '55% 72%', alt: 'Gruppenfoto der Pfadi Urstein vor einem Lagerhaus mit Urstein-Fahne',
+      title: 'Schnuppern', text: 'Komm an einem Samstagnachmittag vorbei und probier die Pfadi aus.',
+      button: 'Schnupperbesuch anfragen', path: '/schnuppern' },
+    { image: 'hero-gruppenfoto', position: '50% 40%', alt: 'Biber, Wölfe, Pfadis und Leitende beim gemeinsamen Gruppenfoto',
+      title: 'Nächste Aktivitäten', text: 'Treffpunkt, Zeit und was du mitnehmen musst, für jede Gruppe.',
+      button: 'Aktivitäten ansehen', path: '/aktivitaeten' },
+    { image: 'hero-zeltblick', position: '50% 60%', alt: 'Zwei Pfadis schauen aus dem Zelt auf die Wiese',
+      title: 'Was ist Pfadi?', text: 'Abenteuer, Freundschaft und Natur, seit über 100 Jahren in Herisau.',
+      button: 'Mehr erfahren', path: '/', fragment: 'was-ist-pfadi' },
+    { image: 'hero-leiterteam', position: '50% 30%', alt: 'Ein Leiter erklärt den Pfadis im Wald den nächsten Posten',
+      title: 'Unser Leiterteam', text: 'Die Leiterinnen und Leiter planen die Samstage und Lager.',
+      button: 'Leiterteam kennenlernen', path: '/leiterteam' },
+    { image: 'hero-bula-turm', position: '45% 50%', alt: 'Selbstgebauter Urstein-Turm im Bundeslager',
+      title: 'Lager', text: 'Pfingstlager, Sommer- und Herbstlager: Tage und Nächte draussen.',
+      button: 'Zu den Lagern', path: '/lager' },
+  ];
 }

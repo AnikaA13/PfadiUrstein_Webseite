@@ -1,16 +1,15 @@
-<app-header>Aktivitäten</app-header>
+<app-header image="header-aktivitaeten">Aktivitäten</app-header>
 
 <app-page-card>
   <app-load-status [sources]="[wp.groups,wp.events,wp.places]" [empty]="!cards().length" emptyText="Noch keine Gruppen eingetragen." />
-  <div class="flex flex-col md:flex-row gap-6 w-full py-4 overflow-x-auto px-4">
+  <div class="flex flex-col md:flex-row gap-6 w-full overflow-x-auto p-4 md:p-6">
     @for (stufe of cards(); track stufe.members[0].group.id) {
       @let card = stufe.current;
       <div class="flex-1 bg-white border-t-4 rounded-xl shadow-md p-6 md:min-w-[280px] flex flex-col justify-between hover:shadow-lg transition-shadow"
            [style.border-color]="stufe.stage.color">
         <div class="space-y-4">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-2xl font-bold text-gray-800">{{ stufe.stage.title }}</h2>
-            <span class="p-2 rounded-full" [class]="stufe.stage.badge" aria-hidden="true">{{ stufe.stage.icon }}</span>
+            <h2 class="text-2xl font-bold text-gray-900">{{ stufe.stage.title }}</h2>
           </div>
           @if (stufe.members.length > 1) {
             <label class="text-sm text-gray-700">Gruppe
@@ -26,7 +25,7 @@
             <div class="flex items-start gap-3"><div>
               <p class="font-semibold text-gray-900">{{ event.meta.start_time | swissDate:true }}</p>
               <a class="text-gray-600 italic hover:underline" [routerLink]="event.link">{{ event.title.rendered }}</a>
-              @if (card.placeName) { <p class="text-gray-500 text-sm">📍 {{ card.placeName }}</p> }
+              @if (card.placeName) { <p class="text-gray-600 text-sm"><span class="font-semibold">Treffpunkt:</span> {{ card.placeName }}</p> }
             </div></div>
             @if (event.meta.bring) {
               <div class="flex items-start gap-3 border-t pt-4"><div>
@@ -43,8 +42,8 @@
         </div>
         @if (card.nextEvent) {
           <button type="button" (click)="selectGroup(card.group.id)" [style.background-color]="stufe.stage.color"
-            class="mt-6 w-full text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
-            Anmelden <span class="text-xs">▼</span>
+            class="mt-6 w-full text-white font-semibold py-3 px-4 rounded-lg hover:brightness-90 transition">
+            An- oder abmelden
           </button>
         }
       </div>

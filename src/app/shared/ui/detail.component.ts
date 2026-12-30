@@ -18,12 +18,12 @@ interface Detail extends WpPostBase {
 
 @Component({
   imports: [HeaderComponent, PageCardComponent, SwissDatePipe, SignupComponent, LoadStatusComponent, RouterLink],
-  template: `<app-header>{{ result.hasValue() ? result.value().title.rendered : missing() ? 'Seite nicht gefunden' : 'Pfadi Urstein' }}</app-header><app-page-card><main class="p-6 md:p-8 space-y-4 text-gray-700">
+  template: `<app-header>{{ result.hasValue() ? result.value().title.rendered : missing() ? 'Seite nicht gefunden' : 'Pfadi Urstein' }}</app-header><app-page-card><main class="p-6 md:p-10 space-y-4 text-gray-800 leading-relaxed max-w-3xl">
     @if (result.isLoading()) { <p role="status">Wird geladen …</p> }
     @else if (result.error()) {
-      @if (!missing()) { <h2 class="text-2xl font-bold">Seite konnte nicht geladen werden</h2> }
-      @if (!missing()) { <button (click)="result.reload()">Erneut versuchen</button> }
-      <a class="underline" routerLink="/">Zur Startseite</a>
+      @if (!missing()) { <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Seite konnte nicht geladen werden</h2> }
+      @if (!missing()) { <button type="button" class="bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors" (click)="result.reload()">Erneut versuchen</button> }
+      <a class="underline block" routerLink="/">Zur Startseite</a>
     } @else if (result.value(); as post) {
       
       @if (post.image) { <img class="max-h-96 object-contain rounded" [src]="post.image" alt=""> }
@@ -37,7 +37,7 @@ interface Detail extends WpPostBase {
             @if (p.mapUrl) { <a class="underline" [href]="p.mapUrl">Karte öffnen</a> }</p>
           }
         }
-        @if (m['bring']) { <h2>Mitnehmen</h2><p>{{ m['bring'] }}</p> }
+        @if (m['bring']) { <h2 class="text-xl font-bold text-gray-900">Mitnehmen</h2><p>{{ m['bring'] }}</p> }
         <p class="whitespace-pre-line">{{ m['description'] }}</p>
       }
       <div class="space-y-3" [innerHTML]="post.content.rendered"></div>

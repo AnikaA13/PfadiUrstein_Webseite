@@ -34,16 +34,23 @@
       </div>
     </div>
 
+    <div class="flex flex-wrap gap-4 text-white">
+      @for (group of groups(); track group.id) {
+        <a routerLink="/aktivitaeten">{{ group.title }} · Aktivitäten</a>
+        @if (group.album) { <a routerLink="/bilder" [queryParams]="{gruppe:group.id}">Fotos von {{ group.title }}</a> }
+      }
+    </div>
+    <app-load-status [sources]="[wp.groups,wp.leiterteam]" />
     <!-- Leiter -->
     @if (leiter().length > 0) {
       <div>
         <h3 class="text-2xl font-semibold text-white mb-4">Unser Leiterteam</h3>
         <div class="flex flex-wrap gap-4">
-          @for (person of leiter(); track person.pfadiname) {
+          @for (person of leiter(); track person.id) {
             <app-leiter-profil
               [person]="person"
-              [cardId]="'detail-' + person.pfadiname"
-              [flipped]="flippedCard() === 'detail-' + person.pfadiname"
+              [cardId]="'detail-' + person.id"
+              [flipped]="flippedCard() === 'detail-' + person.id"
               (cardClick)="onCardClick($event)"
             />
           }

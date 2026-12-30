@@ -62,3 +62,13 @@
   background-color: rgb(255, 144, 136);
   color: white;
 }
+
+.nav-items {display:flex;align-items:center}
+.mobile-toggle {display:none}
+.group:focus-within .dropdown {display:block}
+@media (max-width:42rem) {
+  .mobile-toggle {display:block}
+  .nav-items {display:none;position:absolute;top:100%;left:0;right:0;background:var(--secondary);padding:.5rem 1rem;max-height:calc(100dvh - 3rem);overflow:auto}
+  .nav-items.open {display:block}
+  .nav-items .dropdown {display:block;position:static;box-shadow:none;background:transparent;margin-left:1rem}
+}

@@ -4,7 +4,7 @@
     <div class=" p-8 flex flex-col md:flex-row gap-8 items-center min-h-[400px]">
 
         <div class="flex flex-col w-full md:w-1/2">
-            <img src="../../../../assets/Pictures/game-cards.jpg" alt="Playing cards"
+            <img src="assets/Pictures/game-cards.jpg" alt="Playing cards"
                 class="rounded-sm shadow-md max-w-72 max-h-72">
         </div>
 
@@ -23,9 +23,35 @@
                     Umgebung spannende
                     Erlebnisse in der Natur und unvergessliche Lager.
                 </p>
-                <a href="">Mehr erfahren</a>
+                <a routerLink="/ueber-uns">Mehr erfahren</a>
             </div>
         </div>
 
     </div>
+</app-page-card>
+<app-page-card>
+  <section class="p-6 md:p-8">
+    <h2 class="text-3xl font-bold text-gray-800 mb-6">Aktuelles</h2>
+    <app-load-status [sources]="[wp.news,wp.camps,wp.events,wp.groups,wp.places]" [empty]="!feedItems().length" />
+    <div class="flex flex-col gap-4">
+      @for (item of feedItems(); track item.post.id) {
+        <article class="flex gap-4 bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow">
+          @if (item.post.image) { <img [src]="item.post.image" alt="" class="w-20 h-20 object-cover rounded shrink-0"> }
+          @else if (item.type !== 'news') { <div class="w-20 h-20 rounded shrink-0 flex items-center justify-center text-white font-bold text-sm"
+            [style.background-color]="item.type === 'event' ? '#556B2F' : '#4682B4'">{{ item.type === 'event' ? 'Übung' : 'Lager' }}</div> }
+          <div><span class="text-xs font-semibold text-blue-700 uppercase">{{ item.type === 'event' ? 'Übung' : item.type === 'camp' ? 'Lager' : 'News' }}</span>
+            <h3 class="font-bold text-gray-800"><a [routerLink]="item.post.link">{{ item.post.title.rendered }}</a></h3>
+            @switch (item.type) {
+              @case ('event') { <p class="text-sm text-gray-500">{{ item.post.meta.start_time | swissDate:true }} · {{ item.placeName }}</p>
+                @if (item.post.meta.bring) { <p class="text-sm text-gray-600 mt-1">Mitnehmen: {{ item.post.meta.bring }}</p> }
+                <a class="text-xs text-blue-600 underline" [routerLink]="item.post.link">Zur Anmeldung →</a> }
+              @case ('camp') { <p class="text-sm text-gray-500">{{ item.post.meta.start_date | swissDate }} – {{ item.post.meta.end_date | swissDate }}</p>
+                <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ item.post.meta.description }}</p> }
+              @case ('news') { <p class="text-sm text-gray-500">{{ item.post.date | swissDate }}</p> }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
 </app-page-card>

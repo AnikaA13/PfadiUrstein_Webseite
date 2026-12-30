@@ -1,11 +1,13 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
-import { Leiter, LeiterProfilComponent } from '../../shared/leiter-profil/leiter-profil.component';
-import { LEITER_DATA } from '../../data/leiter-data';
+import { LeiterProfilComponent } from '../../shared/leiter-profil/leiter-profil.component';
+import { WpLeiter } from '../../../shared/models/wp-types';
+import { WordpressApiService } from '../../../shared/data/wordpress-api.service';
+import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
 
-function sortStufenleiterFirst(a: Leiter, b: Leiter): number {
-  const aIsSL = a.funktion.toLowerCase().includes('stufenleiter');
-  const bIsSL = b.funktion.toLowerCase().includes('stufenleiter');
+function sortStufenleiterFirst(a: WpLeiter, b: WpLeiter): number {
+  const aIsSL = a.funktion.toLowerCase().startsWith('stufenleit');
+  const bIsSL = b.funktion.toLowerCase().startsWith('stufenleit');
   if (aIsSL && !bIsSL) return -1;
   if (!aIsSL && bIsSL) return 1;
   return 0;
@@ -13,12 +15,12 @@ function sortStufenleiterFirst(a: Leiter, b: Leiter): number {
 
 @Component({
   selector: 'app-ueber-uns-leiterteam',
-  imports: [HeaderComponent, LeiterProfilComponent],
+  imports: [HeaderComponent, LeiterProfilComponent, LoadStatusComponent],
   templateUrl: './ueber-uns-leiterteam.component.html',
   styleUrl: './ueber-uns-leiterteam.component.css',
 })
 export class UeberUnsLeiterteamComponent {
-  personen = signal<Leiter[]>(LEITER_DATA);
+  readonly personen = inject(WordpressApiService).leiterteam;
 
   flippedCard = signal<string | null>(null);
 
@@ -28,16 +30,17 @@ export class UeberUnsLeiterteamComponent {
 
   abteilungsleitung = computed(() =>
     this.personen()
-      .filter(p => p.funktion.toLowerCase().includes('abteilungsleiter'))
+      .filter(p => p.funktion.toLowerCase().startsWith('abteilungsleit'))
       .sort(sortStufenleiterFirst)
   );
 
   stufen = computed(() => {
     const all = this.personen();
-    const names = [...new Set(all.filter(p => p.stufe).map(p => p.stufe!))];
+    const members = all.filter(p => !!p.stufe || !p.funktion.toLowerCase().startsWith('abteilungsleit'));
+    const names = [...new Set(members.map(p => p.stufe || 'Leiterteam'))];
     return names.map(stufe => ({
       name: stufe,
-      leiter: all.filter(p => p.stufe === stufe).sort(sortStufenleiterFirst),
+      leiter: members.filter(p => (p.stufe || 'Leiterteam') === stufe).sort(sortStufenleiterFirst),
     }));
   });
 }

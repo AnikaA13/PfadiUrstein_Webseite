@@ -15,28 +15,31 @@
             ✅ Nachricht gesendet! Wir melden uns bald.
           </div>
         } @else {
+          <form #f="ngForm" (ngSubmit)="submit()" class="flex flex-col gap-4">
           <label class="flex flex-col gap-1 text-sm font-medium text-gray-800">
             Name *
-            <input type="text" [value]="form().name" (input)="update('name', $any($event.target).value)"
-              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1]"
+            <input type="text" name="name" [(ngModel)]="form.name" [disabled]="pending()" required
+              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
               placeholder="Vor- und Nachname" />
           </label>
           <label class="flex flex-col gap-1 text-sm font-medium text-gray-800">
             E-Mail *
-            <input type="email" [value]="form().email" (input)="update('email', $any($event.target).value)"
-              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1]"
+            <input email type="email" name="email" [(ngModel)]="form.email" [disabled]="pending()" required
+              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
               placeholder="deine@email.ch" />
           </label>
           <label class="flex flex-col gap-1 text-sm font-medium text-gray-800">
             Nachricht *
-            <textarea [value]="form().message" (input)="update('message', $any($event.target).value)"
+            <textarea name="message" [(ngModel)]="form.message" [disabled]="pending()" required
               rows="5" placeholder="Deine Frage oder Nachricht..."
-              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1] resize-none"></textarea>
+              class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1) resize-none"></textarea>
           </label>
-          <button (click)="submit()" [disabled]="!isValid()"
-            class="bg-[--background1] text-white rounded py-2 px-6 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed self-start">
+          <button type="submit" [disabled]="f.invalid || pending()"
+            class="bg-(--background1) text-white rounded py-2 px-6 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed self-start">
             Senden
           </button>
+          @if (error()) { <p role="alert" class="text-red-700">{{ error() }}</p> }
+          </form>
         }
       </div>
     </app-page-card>
@@ -55,36 +58,35 @@
         <hr class="border-gray-200" />
 
         <div class="flex flex-col gap-3">
-          <p class="font-bold text-sm text-[--background1] uppercase tracking-wide">Abteilungsleitung</p>
-          <div class="flex flex-col gap-1">
-            <p class="font-semibold text-sm">Peider Baumann v/o Charlie</p>
-            <a href="mailto:abteilungsleiter@pfadiherisau.ch" class="text-xs text-[--background1] hover:underline">abteilungsleiter@pfadiherisau.ch</a>
-          </div>
-          <div class="flex flex-col gap-1">
-            <p class="font-semibold text-sm">Andrina Aepli v/o Saphira</p>
-            <a href="mailto:abteilungsleiter@pfadiherisau.ch" class="text-xs text-[--background1] hover:underline">abteilungsleiter@pfadiherisau.ch</a>
-          </div>
-          <a routerLink="/leiterteam" class="text-xs font-semibold text-[--background1] hover:underline">→ Ganzes Leiterteam ansehen</a>
+          <p class="font-bold text-sm text-(--background1) uppercase tracking-wide">Abteilungsleitung</p>
+          @for (person of leaders(); track person.id) {
+            <div class="flex flex-col gap-1">
+              <p class="font-semibold text-sm">{{ person.name }} {{ person.pfadiname }}</p>
+              @if (person.email) { <a [href]="'mailto:'+person.email" class="text-xs hover:underline">{{ person.email }}</a> }
+            </div>
+          }
+          <a routerLink="/leiterteam" class="text-xs font-semibold text-(--background1) hover:underline">→ Ganzes Leiterteam ansehen</a>
         </div>
 
         <hr class="border-gray-200" />
 
         <div class="flex flex-col gap-2">
-          <p class="font-bold text-sm text-[--background1] uppercase tracking-wide">Elternkomitee</p>
-          <div class="flex flex-col gap-1">
-            <p class="font-semibold text-sm">Christian Hartmann</p>
-            <p class="text-gray-600 text-xs">Präsident</p>
-            <p class="text-gray-600 text-sm">Moosmühlestrasse 1, 9112 Schachen</p>
-          </div>
-          <a routerLink="/elternkomitee" class="text-xs font-semibold text-[--background1] hover:underline">→ Ganzes Elternkomitee ansehen</a>
+          <p class="font-bold text-sm text-(--background1) uppercase tracking-wide">Elternkomitee</p>
+          @for (person of council(); track person.id) {
+            <div class="flex flex-col gap-1">
+              <p class="font-semibold text-sm">{{ person.name }} {{ person.pfadiname }}</p>
+              <p class="text-gray-600 text-xs">{{ person.funktion }}</p>
+              @if (person.email) { <a [href]="'mailto:'+person.email" class="text-xs hover:underline">{{ person.email }}</a> }
+            </div>
+          }
+          <a routerLink="/elternkomitee" class="text-xs font-semibold text-(--background1) hover:underline">→ Ganzes Elternkomitee ansehen</a>
         </div>
 
         <hr class="border-gray-200" />
 
         <div class="flex flex-col gap-1">
-          <p class="font-bold text-sm text-[--background1] uppercase tracking-wide">Webseite</p>
-          <p class="font-semibold text-sm">Jakob Meier v/o Joker</p>
-          <a href="mailto:webmaster@pfadiherisau.ch" class="text-xs text-[--background1] hover:underline">webmaster@pfadiherisau.ch</a>
+          <p class="font-bold text-sm text-(--background1) uppercase tracking-wide">Webseite</p>
+          <a href="mailto:webmaster@pfadiherisau.ch" class="text-xs text-(--background1) hover:underline">webmaster@pfadiherisau.ch</a>
         </div>
       </div>
     </app-page-card>
@@ -97,8 +99,8 @@
       <h2 class="text-2xl font-bold text-black">Datenschutz</h2>
       <p class="text-gray-700 text-sm leading-relaxed">Für unseren Vereinsalltag ist die Verwaltung von Personendaten unserer Vereinsmitgliedern erforderlich. Die Daten werden eigenwillig von den Mitgliedern über entsprechende Formulare angegeben.</p>
       <p class="text-gray-700 text-sm leading-relaxed">Alle Mitglieder der Pfadi Herisau werden auch beim Pfadi Bund Schweiz (PBS) angemeldet. Die dafür benötigten Personendaten werden für diesen Zweck an den PBS weitergegeben.</p>
-      <p class="text-gray-700 text-sm leading-relaxed">Beim Besuch unserer Webseite werden keine Cookies in Ihrem Browser hinterlegt und es werden keine persönlichen Daten über die Besucher gespeichert. Wir verwenden keine Techniken zur Wiedererkennung oder Verfolgung von Besuchern.</p>
-      <p class="text-gray-700 text-sm leading-relaxed">Gestützt auf Artikel 13 der schweizerischen Bundesverfassung und die datenschutzrechtlichen Bestimmungen des Bundes (DSG) hat jede Person Anspruch auf Schutz ihrer Privatsphäre. Persönliche Daten werden streng vertraulich behandelt und weder an Dritte verkauft noch weitergegeben (Ausnahme PBS).</p>
+      <p class="text-gray-700 text-sm leading-relaxed">Deine Nachricht und Kontaktangaben werden an das Teampostfach übermittelt. Angaben aus An- und Abmeldungen werden für die Leitung gespeichert. Bestellungen bearbeitet die Bekleidungsstelle.</p>
+      <a routerLink="/impressum" class="text-sm underline">Impressum und Datenschutz</a>
     </div>
   </app-page-card>
 

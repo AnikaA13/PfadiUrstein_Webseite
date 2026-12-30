@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject, computed } from '@angular/core';
+import { WordpressApiService } from '../../shared/data/wordpress-api.service';
 
 export interface StufeActivity {
   name: string;
@@ -16,7 +17,15 @@ export interface StufeData {
   leiterStufe: string;
 }
 
-const STUFEN: StufeData[] = [
+/** Static mapping: Angular stufe id → WP group IDs for color/description lookup */
+export const STUFE_GROUP_IDS: Record<string, number[]> = {
+  biber:   [2],
+  woelfe:  [3, 4],
+  pfader:  [5],
+  pio:     [6],
+};
+
+const STUFEN_STATIC: StufeData[] = [
   {
     id: 'biber',
     name: 'Biberstufe',
@@ -101,11 +110,32 @@ const STUFEN: StufeData[] = [
 
 @Injectable({ providedIn: 'root' })
 export class StufenService {
+  private readonly wp = inject(WordpressApiService);
+
+  /** Stufen enriched with color and photographs from WP groups (falls back to static data) */
+  readonly stufen = computed((): StufeData[] => {
+    const wpGroups = this.wp.groups();
+    if (wpGroups.length === 0) return STUFEN_STATIC;
+
+    return STUFEN_STATIC.map(stufe => {
+      const groupIds = STUFE_GROUP_IDS[stufe.id] ?? [];
+      const wpGroup = wpGroups.find(g => groupIds.includes(g.id));
+      return {
+        ...stufe,
+        color:       wpGroup?.color       || stufe.color,
+
+        imageUrls:   wpGroup?.image_url
+                       ? [wpGroup.image_url, ...stufe.imageUrls.slice(1)]
+                       : stufe.imageUrls,
+      };
+    });
+  });
+
   getAll(): StufeData[] {
-    return STUFEN;
+    return this.stufen();
   }
 
   getById(id: string): StufeData | undefined {
-    return STUFEN.find(s => s.id === id);
+    return this.stufen().find(s => s.id === id);
   }
 }

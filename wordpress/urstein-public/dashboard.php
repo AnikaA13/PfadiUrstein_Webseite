@@ -1,0 +1,100 @@
+<?php
+namespace Urstein\PublicSite;
+defined('ABSPATH') || exit;
+
+function public_fields() {
+    return ['first_name'=>'Vorname', 'last_name'=>'Nachname', 'nickname'=>'Pfadiname', 'photo'=>'Profilfoto',
+        'email'=>'Persönliche E-Mail', 'tel'=>'Telefon', 'beruf'=>'Beruf', 'seit_leiter'=>'Leiter seit', 'seit_pfadi'=>'Pfadi seit'];
+}
+function visibility_form($user) {
+    wp_nonce_field('urstein-profile-'.$user->ID, 'urstein_visibility_nonce');
+    echo '<h2>Öffentliches Profil</h2><p>Diese Angaben dürfen auf der Website erscheinen. Die Teamadresse wird standardmässig angezeigt.</p>';
+    $selected = (array)get_user_meta($user->ID, 'urstein_public_fields', true);
+    foreach (public_fields() as $key=>$label) {
+        echo '<label><input type="checkbox" name="urstein_public[]" value="'.esc_attr($key).'" ' .
+            checked(in_array($key, $selected, true), true, false).'> '.esc_html($label).'</label><br>';
+    }
+}
+function save_visibility($id) {
+    if (!current_user_can('edit_user', $id) || !wp_verify_nonce($_POST['urstein_visibility_nonce'] ?? '', 'urstein-profile-'.$id)) return;
+    update_user_meta($id, 'urstein_public_fields', array_values(array_intersect(array_keys(public_fields()), (array)($_POST['urstein_public'] ?? []))));
+}
+foreach (['show_user_profile','edit_user_profile'] as $hook) add_action($hook, __NAMESPACE__ . '\\visibility_form');
+foreach (['personal_options_update','edit_user_profile_update'] as $hook) add_action($hook, __NAMESPACE__ . '\\save_visibility');
+
+add_action('admin_menu', function () {
+    add_menu_page('Bestellungen','Bestellungen','edit_shop','urstein-orders', __NAMESPACE__ . '\\orders_screen','dashicons-clipboard');
+    add_options_page('Pfadi-Website','Pfadi-Website','manage_options','urstein-site', __NAMESPACE__ . '\\settings_screen');
+});
+function settings_screen() {
+    if (!current_user_can('manage_options')) return;
+    if (isset($_POST['urstein_settings'])) {
+        check_admin_referer('urstein-settings');
+        foreach (['urstein_team_email','urstein_shop_email'] as $key) {
+            $email = sanitize_email(wp_unslash($_POST[$key] ?? ''));
+            if (!is_email($email)) wp_die('Bitte gültige Teamadressen eintragen.');
+            update_option($key, $email);
+        }
+        update_option('urstein_gallery_album', absint($_POST['album']));
+    }
+    echo '<div class="wrap"><h1>Pfadi-Website</h1><form method="post">';
+    wp_nonce_field('urstein-settings');
+    foreach (['urstein_team_email'=>'Öffentliche Teamadresse und Kontaktpostfach','urstein_shop_email'=>'Postfach der Bekleidungsstelle'] as $key=>$label) {
+        echo '<p><label>'.esc_html($label).' <input required type="email" name="'.esc_attr($key).'" value="'.esc_attr(get_option($key, '')).'"></label></p>';
+    }
+    echo '<p><label>Öffentliches FooGallery-Album (ID) <input type="number" min="1" name="album" value="'.absint(get_option('urstein_gallery_album', 542)).'"></label></p>';
+    submit_button('Speichern', 'primary', 'urstein_settings');
+    echo '</form></div>';
+}
+
+function orders_screen() {
+    global $wpdb;
+    if (!current_user_can('edit_shop')) wp_die('Zugriff verweigert.');
+    $table = orders_table();
+    $states = ['new'=>'Neu', 'processing'=>'In Bearbeitung', 'fulfilled'=>'Erledigt'];
+    if (isset($_POST['order_id'])) {
+        $id = absint($_POST['order_id']);
+        check_admin_referer('urstein-order-'.$id);
+        $state = $_POST['order_status'] ?? '';
+        if (isset($states[$state])) $wpdb->update($table, ['status'=>$state], ['id'=>$id]);
+    }
+    $catalogue = products();
+    if (isset($_POST['save_sizes']) && !is_wp_error($catalogue)) {
+        check_admin_referer('urstein-sizes');
+        $sizes = [];
+        foreach ($catalogue as $p) {
+            $value = sanitize_text_field(wp_unslash($_POST['sizes'][$p['id']] ?? ''));
+            $sizes[$p['id']] = array_values(array_unique(array_filter(array_map('trim', explode(',', $value)), 'strlen')));
+        }
+        update_option('urstein_product_sizes', $sizes);
+        $catalogue = products();
+    }
+    echo '<div class="wrap"><h1>Bestellungen</h1>';
+    $page = max(1, absint($_GET['paged'] ?? 1));
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM $table ORDER BY id DESC LIMIT 26 OFFSET %d", ($page-1)*25));
+    if (!$rows) echo '<p>Keine Bestellungen.</p>';
+    foreach (array_slice($rows, 0, 25) as $row) {
+        $customer = json_decode($row->customer, true);
+        echo '<article><h2>#'.(int)$row->id.' · '.esc_html($customer['name']).' · CHF '.esc_html(number_format($row->cents/100, 2)).'</h2>';
+        echo '<p>'.esc_html(get_date_from_gmt($row->created)).' · E-Mail-Benachrichtigung: '.
+            esc_html(['sent'=>'versendet','failed'=>'fehlgeschlagen','pending'=>'ausstehend'][$row->notification] ?? '').'</p>';
+        echo '<p>'.nl2br(esc_html(implode("\n", array_filter(array_values($customer))))).'</p><ul>';
+        foreach (json_decode($row->items, true) as $item) {
+            echo '<li>'.esc_html($item['quantity'].' × '.$item['name'].' '.$item['size'].' · CHF '.number_format($item['cents']/100, 2).' pro Stück').'</li>';
+        }
+        echo '</ul><form method="post">';
+        wp_nonce_field('urstein-order-'.$row->id);
+        echo '<input type="hidden" name="order_id" value="'.(int)$row->id.'"><label>Status <select name="order_status">';
+        foreach ($states as $key=>$label) echo '<option value="'.esc_attr($key).'" '.selected($key,$row->status,false).'>'.esc_html($label).'</option>';
+        echo '</select></label> <button class="button">Speichern</button></form></article>';
+    }
+    if ($page > 1) echo '<a href="'.esc_url(add_query_arg('paged', $page-1)).'">Neuere Bestellungen</a> ';
+    if (count($rows) > 25) echo '<a href="'.esc_url(add_query_arg('paged', $page+1)).'">Ältere Bestellungen</a>';
+    echo '<h2>Artikelgrössen</h2><p>Verfügbare Grössen durch Kommas trennen. Bei Artikeln ohne Grössen das Feld leer lassen.</p><form method="post">';
+    wp_nonce_field('urstein-sizes');
+    foreach (is_wp_error($catalogue) ? [] : $catalogue as $p) {
+        echo '<p><label>'.esc_html($p['name']).' <input name="sizes['.(int)$p['id'].']" value="'.esc_attr(implode(', ', $p['sizes'])).'"></label></p>';
+    }
+    submit_button('Grössen speichern','secondary','save_sizes');
+    echo '</form></div>';
+}

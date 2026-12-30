@@ -10,12 +10,12 @@ import { Component } from '@angular/core';
 export class CarouselComponent {
   slides = [
     {
-      url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb',
-      title: 'Mountain',
+      url: 'assets/Pictures/bergsee.jpg',
+      title: 'Bergsee',
     },
     {
-      url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05',
-      title: 'Forest',
+      url: 'assets/Pictures/wald.jpg',
+      title: 'Wald',
     },
   ];
   currentIndex = 0;

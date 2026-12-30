@@ -43,11 +43,17 @@
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": ["src/favicon.ico", { "glob": "**/*", "input": "src/assets", "output": "assets", "ignore": ["Pictures/Websitebilder/**", "**/.gitkeep"] }],
             "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -60,6 +66,7 @@
                   "maximumError": "4kb"
                 }
               ],
+              "optimization": { "scripts": true, "styles": true, "fonts": false },
               "outputHashing": "all"
             },
             "development": {
@@ -93,7 +100,7 @@
           "options": {
             "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": ["src/favicon.ico", { "glob": "**/*", "input": "src/assets", "output": "assets", "ignore": ["Pictures/Websitebilder/**", "**/.gitkeep"] }],
             "styles": ["src/styles.css"],
             "scripts": []
           }

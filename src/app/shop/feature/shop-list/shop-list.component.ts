@@ -1,137 +1,79 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
+import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
+import { WordpressApiService, publicApi } from '../../../shared/data/wordpress-api.service';
+import { Product } from '../../../shared/models/wp-types';
 
-export interface Product {
-  id: number;
-  name: string;
-  price: number;
-  imageUrl: string;
-  hasSizes: boolean;
-  sizes: string[];
-}
-
-export interface CartItem {
-  product: Product;
-  size: string | null;
-  quantity: number;
-}
+interface CartItem { product: Product; size: string; quantity: number }
+const currency = new Intl.NumberFormat('de-CH', { style: 'currency', currency: 'CHF' });
+const blank = () => ({ name: '', email: '', phone: '', address: '', notes: '' });
 
 @Component({
   selector: 'app-shop-list',
-  imports: [HeaderComponent, FormsModule],
-  templateUrl: './shop-list.component.html',
+
+  imports: [HeaderComponent, FormsModule, LoadStatusComponent],
   styleUrl: './shop-list.component.css',
+  templateUrl: './shop-list.component.html',
 })
 export class ShopListComponent {
-  products: Product[] = [
-    {
-      id: 1,
-      name: 'Pfadi T-Shirt',
-      price: 25,
-      imageUrl: 'assets/Pictures/pfaditechnik.jpg',
-      hasSizes: true,
-      sizes: ['S', 'M', 'L', 'XL'],
-    },
-    {
-      id: 2,
-      name: 'Pfadi Hoodie',
-      price: 55,
-      imageUrl: 'assets/Pictures/pfaditechnik.jpg',
-      hasSizes: true,
-      sizes: ['S', 'M', 'L', 'XL'],
-    },
-    {
-      id: 3,
-      name: 'Pfadi Cap',
-      price: 20,
-      imageUrl: 'assets/Pictures/pfaditechnik.jpg',
-      hasSizes: true,
-      sizes: ['S/M', 'L/XL'],
-    },
-    {
-      id: 4,
-      name: 'Pfadi Halstuch',
-      price: 15,
-      imageUrl: 'assets/Pictures/pfaditechnik.jpg',
-      hasSizes: false,
-      sizes: [],
-    },
-  ];
-
-  selectedSizes = signal<Record<number, string>>({});
-
-  cart = signal<CartItem[]>([]);
-
-  cartTotal = computed(() =>
-    this.cart().reduce((sum, item) => sum + item.product.price * item.quantity, 0)
-  );
-
-  cartCount = computed(() =>
-    this.cart().reduce((sum, item) => sum + item.quantity, 0)
-  );
-
-  showCheckout = signal(false);
-  orderSent = signal(false);
-
-  form = signal({
-    name: '',
-    email: '',
-    phone: '',
-    address: '',
-    notes: '',
-  });
-
-  selectSize(productId: number, size: string): void {
-    this.selectedSizes.update(s => ({ ...s, [productId]: size }));
+  private readonly wp = inject(WordpressApiService);
+  readonly products = this.wp.products;
+  readonly cart = signal<CartItem[]>([]);
+  readonly total = computed(() => this.cart().reduce((sum, line) => sum + line.product.cents * line.quantity, 0));
+  readonly selected: Record<number,string> = {};
+  @ViewChild('checkout') private checkout?: ElementRef<HTMLDialogElement>;
+  readonly cartCount = computed(() => this.cart().reduce((sum, line) => sum + line.quantity, 0));
+  customer = blank();
+  pending = signal(false);
+  error = signal('');
+  receipt = signal<{id:number;cents:number} | null>(null);
+  private lastAttempt?: { hash: string; key: string };
+  money(cents: number) { return currency.format(cents / 100); }
+  add(product: Product) {
+    const size = this.selected[product.id] ?? '';
+    if (this.pending() || (product.sizes.length && !product.sizes.includes(size))) return;
+    const line = this.cart().find(l => l.product.id === product.id && l.size === size);
+    if (line) this.change(line, 1);
+    else this.cart.update(cart => [...cart, {product, size, quantity:1}]);
+    this.receipt.set(null);
   }
-
-  addToCart(product: Product): void {
-    const size = product.hasSizes ? (this.selectedSizes()[product.id] ?? null) : null;
-    if (product.hasSizes && !size) return;
-
-    this.cart.update(cart => {
-      const existing = cart.find(
-        i => i.product.id === product.id && i.size === size
-      );
-      if (existing) {
-        return cart.map(i =>
-          i === existing ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      }
-      return [...cart, { product, size, quantity: 1 }];
-    });
+  change(line: CartItem, delta: number) {
+    if (this.pending()) return;
+    this.cart.update(cart => cart.map(item => item === line ? {...line, quantity:Math.min(99, line.quantity + delta)} : item)
+      .filter(item => item.quantity > 0));
   }
-
-  removeFromCart(item: CartItem): void {
-    this.cart.update(cart => cart.filter(i => i !== item));
+  // Keep only the digest and UUID across reloads; the contact details stay in the form.
+  private async keyFor(body: object) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(body)));
+    const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    let attempt = this.lastAttempt;
+    try { attempt ??= JSON.parse(sessionStorage.getItem('urstein-checkout') || 'null'); } catch { /* Storage is optional. */ }
+    if (attempt?.hash !== hash) attempt = {hash, key:crypto.randomUUID()};
+    this.lastAttempt = attempt;
+    try { sessionStorage.setItem('urstein-checkout', JSON.stringify(attempt)); } catch { /* Retry in this tab still works. */ }
+    return attempt.key;
   }
-
-  updateQuantity(item: CartItem, delta: number): void {
-    this.cart.update(cart =>
-      cart
-        .map(i => (i === item ? { ...i, quantity: i.quantity + delta } : i))
-        .filter(i => i.quantity > 0)
-    );
+  async submit() {
+    if (this.pending() || !this.cart().length || !this.customer.name.trim()) return;
+    this.pending.set(true); this.error.set('');
+    const items = this.cart().map(({product,size,quantity}) => ({id:product.id, size, quantity, cents:product.cents}))
+      .sort((a,b) => a.id - b.id || a.size.localeCompare(b.size));
+    const body = {...this.customer, items};
+    try {
+      const key = await this.keyFor(body);
+      this.wp.http.post<{id:number;cents:number}>(publicApi + '/orders', {...body,key}).subscribe({
+        next: receipt => {
+          this.checkout?.nativeElement.close();
+          this.receipt.set(receipt); this.cart.set([]); this.customer = blank(); this.lastAttempt = undefined;
+          try { sessionStorage.removeItem('urstein-checkout'); } catch { /* Optional storage. */ }
+          this.pending.set(false);
+        },
+        error: e => {
+          this.pending.set(false); this.error.set(e.error?.message || 'Bestellung noch nicht bestätigt. Bitte erneut versuchen.');
+          if (e.status === 409) this.products.retry();
+        },
+      });
+    } catch { this.pending.set(false); this.error.set('Bestellung konnte nicht vorbereitet werden. Bitte erneut versuchen.'); }
   }
-
-  submitOrder(): void {
-    // TODO: send to WordPress backend / email
-    console.log('Order submitted', {
-      items: this.cart(),
-      form: this.form(),
-    });
-    this.orderSent.set(true);
-    this.cart.set([]);
-    this.showCheckout.set(false);
-  }
-
-  updateForm(field: string, value: string): void {
-    this.form.update(f => ({ ...f, [field]: value }));
-  }
-
-  isFormValid = computed(() => {
-    const f = this.form();
-    return f.name.trim() !== '' && f.email.trim() !== '' && f.phone.trim() !== '' && this.cart().length > 0;
-  });
 }

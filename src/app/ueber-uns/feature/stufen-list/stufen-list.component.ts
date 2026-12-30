@@ -10,5 +10,5 @@ import { StufenService } from '../../data/stufen.service';
   styleUrl: './stufen-list.component.css',
 })
 export class StufenListComponent {
-  stufen = inject(StufenService).getAll();
+  stufen = inject(StufenService).stufen;
 }

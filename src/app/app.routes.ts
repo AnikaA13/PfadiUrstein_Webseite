@@ -1,4 +1,4 @@
-import { Route } from '@angular/router';
+import { Routes } from '@angular/router';
 import { HomeListComponent } from './home/feature/home-list/home-list.component';
 import { AktivitaetenListComponent } from './aktivitaeten/feature/aktivitaeten-list/aktivitaeten-list.component';
 import { UeberUnsListComponent } from './ueber-uns/feature/ueber-uns-list/ueber-uns-list.component';
@@ -9,17 +9,31 @@ import { DownloadsListComponent } from './downloads/feature/downloads-list/downl
 import { ShopListComponent } from './shop/feature/shop-list/shop-list.component';
 import { KontaktListComponent } from './kontakt/feature/kontakt-list/kontakt-list.component';
 import { ElternkomiteListComponent } from './elternkomitee/feature/elternkomitee-list/elternkomitee-list.component';
+import { LagerListComponent } from './lager/feature/lager-list/lager-list.component';
+import { SchnuppernListComponent } from './schnuppern/feature/schnuppern-list/schnuppern-list.component';
+import { DetailComponent } from './shared/ui/detail.component';
+import { InformationComponent } from './shared/ui/information.component';
+import { ArchiveComponent } from './shared/ui/archive.component';
 
-export const appRoutes: Route[] = [
-  { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: 'home', component: HomeListComponent },
-  { path: 'aktivitaeten', component: AktivitaetenListComponent },
-  { path: 'ueber-uns', component: UeberUnsListComponent },
-  { path: 'leiterteam', component: UeberUnsLeiterteamComponent },
-  { path: 'stufen', component: StufenListComponent },
-  { path: 'stufen/:id', component: StufenDetailComponent },
-  { path: 'downloads', component: DownloadsListComponent },
-  { path: 'shop', component: ShopListComponent },
-  { path: 'kontakt', component: KontaktListComponent },
-  { path: 'elternkomitee', component: ElternkomiteListComponent },
+export const appRoutes: Routes = [
+  {path:'', pathMatch:'full', component:HomeListComponent, title:'Startseite'},
+  {path:'home', redirectTo:'', pathMatch:'full'},
+  {path:'aktivitaeten',component:AktivitaetenListComponent,title:'Aktivitäten'},
+  {path:'lager',component:LagerListComponent,title:'Lager'},
+  {path:'ueber-uns',component:UeberUnsListComponent,title:'Über uns'},
+  {path:'leiterteam',component:UeberUnsLeiterteamComponent,title:'Leiterteam'},
+  {path:'stufen',component:StufenListComponent,title:'Stufen'},
+  {path:'stufen/:id',component:StufenDetailComponent,title:route => ({biber:'Biberstufe',woelfe:'Wolfsstufe',pfader:'Pfadistufe',pio:'Piostufe'}[route.params['id'] as string] || 'Stufe nicht gefunden')},
+  {path:'downloads',component:DownloadsListComponent,title:'Downloads'},
+  {path:'shop',component:ShopListComponent,title:'Pfadi-Shop'},
+  {path:'kontakt',component:KontaktListComponent,title:'Kontakt'},
+  {path:'elternkomitee',component:ElternkomiteListComponent,title:'Elternkomitee'},
+  {path:'schnuppern',component:SchnuppernListComponent,title:'Schnuppern'},
+  ...Object.entries({apv:'Alt-Pfader-Verein',abteilungskomitee:'Abteilungskomitee',pfadiheim:'Pfadiheim',
+    kalender:'Jahreskalender',jubilaeum:'100 Jahre Pfadi Urstein',impressum:'Impressum und Datenschutz',offline:'Offline'})
+    .map(([path,label]) => ({path,title:label,data:{label},component:InformationComponent})),
+  ...Object.entries({wiki:'Pfadi ABC',bilder:'Bilder','bilder/gallery/:slug':'Galerie',suche:'Suche'})
+    .map(([path,label]) => ({path,title:label,data:{label},component:ArchiveComponent})),
+  ...['event','camp','news','fact','download'].map(kind => ({path:kind+'/:slug',data:{kind},component:DetailComponent})),
+  {path:'**',component:DetailComponent},
 ];

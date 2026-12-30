@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-footer',
@@ -8,4 +8,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.css',
 })
-export class FooterComponent {}
+export class FooterComponent {
+  readonly links = [['/schnuppern','Schnuppern'],['/lager','Lager'],['/pfadiheim','Pfadiheim'],['/kalender','Kalender'],
+    ['/bilder','Bilder'],['/wiki','Pfadi ABC'],['/jubilaeum','Jubiläum'],['/suche','Suche'],['/impressum','Impressum und Datenschutz']];
+}

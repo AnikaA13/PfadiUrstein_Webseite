@@ -3,7 +3,7 @@
   <div class="flex flex-nowrap transition-transform duration-700 ease-in-out"
     [style.transform]="'translateX(-' + (currentIndex * 100) + '%)'">
 
-    @for (slide of slides; track slide) {
+    @for (slide of slides; track slide.url) {
     <div class="w-full shrink-0">
       <div class="relative aspect-21/9 md:aspect-3/1 w-full">
         <img [src]="slide.url" [alt]="slide.title" class="absolute inset-0 w-full h-full object-cover" />
@@ -14,7 +14,7 @@
 
   <button (click)="prev()"
     class="absolute top-1/2 left-4 -translate-y-1/2 z-10 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-sm transition-all"
-    aria-label="Previous">
+    aria-label="Vorheriges Bild">
     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
     </svg>
@@ -22,15 +22,15 @@
 
   <button (click)="next()"
     class="absolute top-1/2 right-4 -translate-y-1/2 z-10 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-sm transition-all"
-    aria-label="Next">
+    aria-label="Nächstes Bild">
     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
     </svg>
   </button>
 
   <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex space-x-3">
-    @for (slide of slides; track slide; let i = $index) {
-    <button (click)="goToSlide(i)" [class]="i === currentIndex ? 'bg-white w-8' : 'bg-white/50 w-3'"
+    @for (slide of slides; track slide.url; let i = $index) {
+    <button (click)="goToSlide(i)" [attr.aria-label]="'Bild ' + (i + 1)" [class]="i === currentIndex ? 'bg-white w-8' : 'bg-white/50 w-3'"
       class="h-1.5 rounded-full transition-all duration-500">
     </button>
     }

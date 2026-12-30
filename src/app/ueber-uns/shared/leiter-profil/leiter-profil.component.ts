@@ -1,17 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 
-export interface Leiter {
-  name: string;
-  pfadiname: string;
-  funktion: string;
-  stufe?: string;
-  imageUrl: string;
-  email?: string;
-  telefon?: string;
-  beruf: string;
-  seitLeiter: string;
-  seitPfadi: string;
-}
+import { WpLeiter } from '../../../shared/models/wp-types';
 
 @Component({
   selector: 'app-leiter-profil',
@@ -20,16 +9,13 @@ export interface Leiter {
   styleUrl: './leiter-profil.component.css',
 })
 export class LeiterProfilComponent {
-  person = input.required<Leiter>();
+  person = input.required<WpLeiter>();
   cardId = input.required<string>();
   flipped = input<boolean>(false);
   cardClick = output<string>();
 
   isStufenleiter = computed(() =>
-    this.person().funktion.toLowerCase().includes('stufenleiter')
+    this.person().funktion.toLowerCase().startsWith('stufenleit')
   );
 
-  isAbteilungsleitung = computed(() =>
-    this.person().funktion.toLowerCase().includes('abteilungsleiter')
-  );
 }

@@ -1,7 +1,9 @@
-<nav class="flex bg-navbar w-full h-12 flex-row justify-start items-center fixed top-0 z-50 px-4 shadow-md">
+<nav aria-label="Hauptnavigation" (keydown.escape)="closeMenu()" class="flex bg-navbar w-full h-12 flex-row justify-start items-center fixed top-0 z-50 px-4 shadow-md">
 
+  <button #menuButton type="button" class="mobile-toggle nav-link" aria-controls="main-links" [attr.aria-expanded]="open()" (click)="open.set(!open())">Menü</button>
+  <div id="main-links" class="nav-items" [class.open]="open()">
   <div class="mr-6">
-    <a class="nav-link" [routerLink]="['home']" routerLinkActive="active">Home</a>
+    <a class="nav-link" routerLink="/" [routerLinkActiveOptions]="{exact:true}" routerLinkActive="active">Home</a>
   </div>
 
   <!-- Über uns with dropdown -->
@@ -36,4 +38,5 @@
     <a class="nav-link" [routerLink]="['kontakt']" routerLinkActive="active">Kontakt</a>
   </div>
 
+  </div>
 </nav>

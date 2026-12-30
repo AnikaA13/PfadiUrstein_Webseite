@@ -1,144 +1,62 @@
-<app-header>
-    Aktivitäten
-</app-header>
+<app-header>Aktivitäten</app-header>
 
 <app-page-card>
-    <div class="flex flex-col md:flex-row gap-6 w-full py-4 overflow-x-auto px-4">
-
-        <div
-            class="flex-1 bg-white border-t-4 border-red-500 rounded-xl shadow-md p-6 min-w-[280px] flex flex-col justify-between hover:shadow-lg transition-shadow">
-            <div class="space-y-4">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-2xl font-bold text-gray-800">Biberstufe</h2>
-                    <span class="bg-red-100 text-red-600 p-2 rounded-full">🦦</span>
-                </div>
-                <div class="flex items-start gap-3">
-                    <div>
-                        <p class="font-semibold text-gray-900">17.01.2026</p>
-                        <p class="text-gray-600 italic">Winterwanderung</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 border-t pt-4">
-                    <div>
-                        <p class="text-sm font-bold text-gray-700 uppercase tracking-wide">Mitnehmen:</p>
-                        <p class="text-gray-600 text-sm leading-relaxed">Warme Kleidung, Rucksackverpflegung</p>
-                    </div>
-                </div>
-            </div>
-            <button
-                class="mt-6 w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
-                Anmelden <span class="text-xs">▼</span>
-            </button>
+  <app-load-status [sources]="[wp.groups,wp.events,wp.places]" [empty]="!cards().length" emptyText="Noch keine Gruppen eingetragen." />
+  <div class="flex flex-col md:flex-row gap-6 w-full py-4 overflow-x-auto px-4">
+    @for (stufe of cards(); track stufe.members[0].group.id) {
+      @let card = stufe.current;
+      <div class="flex-1 bg-white border-t-4 rounded-xl shadow-md p-6 md:min-w-[280px] flex flex-col justify-between hover:shadow-lg transition-shadow"
+           [style.border-color]="stufe.stage.color">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-2xl font-bold text-gray-800">{{ stufe.stage.title }}</h2>
+            <span class="p-2 rounded-full" [class]="stufe.stage.badge" aria-hidden="true">{{ stufe.stage.icon }}</span>
+          </div>
+          @if (stufe.members.length > 1) {
+            <label class="text-sm text-gray-700">Gruppe
+              <select #groupSelect class="ml-2 border border-gray-300 rounded px-2 py-1"
+                (change)="chosenId.set(+groupSelect.value)">
+                @for (item of stufe.members; track item.group.id) {
+                  <option [value]="item.group.id" [selected]="item.group.id === card.group.id">{{ item.group.title }}</option>
+                }
+              </select>
+            </label>
+          }
+          @if (card.nextEvent; as event) {
+            <div class="flex items-start gap-3"><div>
+              <p class="font-semibold text-gray-900">{{ event.meta.start_time | swissDate:true }}</p>
+              <a class="text-gray-600 italic hover:underline" [routerLink]="event.link">{{ event.title.rendered }}</a>
+              @if (card.placeName) { <p class="text-gray-500 text-sm">📍 {{ card.placeName }}</p> }
+            </div></div>
+            @if (event.meta.bring) {
+              <div class="flex items-start gap-3 border-t pt-4"><div>
+                <p class="text-sm font-bold text-gray-700 uppercase tracking-wide">Mitnehmen:</p>
+                <p class="text-gray-600 text-sm leading-relaxed">{{ event.meta.bring }}</p>
+              </div></div>
+            }
+            @if (card.later.length) {
+              <details class="text-sm"><summary>Weitere Aktivitäten</summary>
+                @for (later of card.later; track later.id) { <p><a [routerLink]="later.link">{{ later.title.rendered }} · {{ later.meta.start_time | swissDate }}</a></p> }
+              </details>
+            }
+          } @else if (!wp.events.loading() && !wp.events.error()) { <p class="text-gray-500 italic">Nächste Aktivität noch nicht verfügbar.</p> }
         </div>
-
-        <div
-            class="flex-1 bg-white border-t-4 border-orange-400 rounded-xl shadow-md p-6 min-w-[280px] flex flex-col justify-between hover:shadow-lg transition-shadow">
-            <div class="space-y-4">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-2xl font-bold text-gray-800">Wolfsstufe</h2>
-                    <span class="bg-orange-100 text-orange-600 p-2 rounded-full">🐺</span>
-                </div>
-                <div class="flex items-start gap-3">
-                    <div>
-                        <p class="font-semibold text-gray-900">17.01.2026</p>
-                        <p class="text-gray-600 italic">Winterwanderung</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 border-t pt-4">
-                    <div>
-                        <p class="text-sm font-bold text-gray-700 uppercase tracking-wide">Mitnehmen:</p>
-                        <p class="text-gray-600 text-sm leading-relaxed">Warme Kleidung, Rucksackverpflegung</p>
-                    </div>
-                </div>
-            </div>
-            <button
-                class="mt-6 w-full bg-orange-400 hover:bg-orange-500 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
-                Anmelden <span class="text-xs">▼</span>
-            </button>
-        </div>
-
-        <div
-            class="flex-1 bg-white border-t-4 border-green-600 rounded-xl shadow-md p-6 min-w-[280px] flex flex-col justify-between hover:shadow-lg transition-shadow">
-            <div class="space-y-4">
-                <div class="flex items-center justify-between mb-2">
-                    <h2 class="text-2xl font-bold text-gray-800">Pfadistufe</h2>
-                    <span class="bg-green-100 text-green-600 p-2 rounded-full">⚜️</span>
-                </div>
-                <div class="flex items-start gap-3">
-                    <div>
-                        <p class="font-semibold text-gray-900">17.01.2026</p>
-                        <p class="text-gray-600 italic">Winterwanderung</p>
-                    </div>
-                </div>
-                <div class="flex items-start gap-3 border-t pt-4">
-                    <div>
-                        <p class="text-sm font-bold text-gray-700 uppercase tracking-wide">Mitnehmen:</p>
-                        <p class="text-gray-600 text-sm leading-relaxed">Warme Kleidung, Rucksackverpflegung</p>
-                    </div>
-                </div>
-            </div>
-            <button
-                class="mt-6 w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
-                Anmelden <span class="text-xs">▼</span>
-            </button>
-        </div>
-
-    </div>
+        @if (card.nextEvent) {
+          <button type="button" (click)="selectGroup(card.group.id)" [style.background-color]="stufe.stage.color"
+            class="mt-6 w-full text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+            Anmelden <span class="text-xs">▼</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
 </app-page-card>
 
-<app-page-card>
-    <div class="p-4 md:p-8">
-        <div class="flex items-center gap-3 mb-6">
-            <div class="w-2 h-8 bg-blue-600 rounded-full"></div>
-            <h2 class="text-3xl font-bold text-gray-800">Anmeldung zur Aktivität</h2>
-        </div>
-
-        <form class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-            <div class="space-y-4">
-                <h3 class="text-lg font-semibold text-gray-700 border-b pb-2">Angaben zum Kind</h3>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Vorname & Nachname</label>
-                    <input type="text" placeholder="z.B. Max Muster"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Pfadiname (falls vorhanden)</label>
-                    <input type="text" placeholder="z.B. Nemo"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Stufe</label>
-                    <select
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white">
-                        <option>Biberstufe</option>
-                        <option>Wolfsstufe</option>
-                        <option>Pfadistufe</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Bemerkungen (Allergien etc.)</label>
-                    <textarea rows="1" placeholder="Besonderheiten..."
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"></textarea>
-                </div>
-            </div>
-
-            <div
-                class="md:col-span-2 mt-4 bg-gray-50 p-4 rounded-xl flex flex-col md:flex-row items-center justify-between gap-4">
-                <p class="text-sm text-gray-500">
-                    Mit dem Absenden bestätige ich die Richtigkeit der Angaben für die Winterwanderung am 17.01.2026.
-                </p>
-                <button type="submit"
-                    class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-full shadow-lg transform hover:scale-105 transition-all">
-                    Definitiv anmelden
-                </button>
-            </div>
-        </form>
-    </div>
-</app-page-card>
+<div id="aktivitaet-anmeldung" class="scroll-mt-14">
+  @if (selected(); as card) {
+    @if (card.nextEvent; as event) {
+      <app-signup [eventId]="event.id" [eventTitle]="event.title.rendered" [start]="event.meta.start_time"
+        [choices]="choices()" [groupId]="card.group.id" (groupChange)="chosenId.set($event)" />
+    }
+  }
+</div>

@@ -2,12 +2,13 @@
 
 <div class="p-6 lg:p-10">
   <h2 class="text-2xl font-semibold text-white mb-6">Elternkomitee</h2>
+  <app-load-status [sources]="[people]" [empty]="!people().length" />
   <div class="flex flex-wrap gap-4">
-    @for (person of mitglieder(); track person.pfadiname) {
+    @for (person of people(); track person.id) {
       <app-leiter-profil
         [person]="person"
-        [cardId]="'ek-' + person.pfadiname"
-        [flipped]="flippedCard() === 'ek-' + person.pfadiname"
+        [cardId]="'ek-' + person.id"
+        [flipped]="flippedCard() === 'ek-' + person.id"
         (cardClick)="onCardClick($event)"
       />
     }

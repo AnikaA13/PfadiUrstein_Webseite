@@ -1,36 +1,30 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { LeiterProfilComponent } from '../../shared/leiter-profil/leiter-profil.component';
 import { StufenCarouselComponent } from '../../shared/stufen-carousel/stufen-carousel.component';
-import { StufenService } from '../../data/stufen.service';
-import { LEITER_DATA } from '../../data/leiter-data';
+import { StufenService, STUFE_GROUP_IDS } from '../../data/stufen.service';
+import { WordpressApiService } from '../../../shared/data/wordpress-api.service';
+import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
 
 @Component({
   selector: 'app-stufen-detail',
-  imports: [HeaderComponent, LeiterProfilComponent, StufenCarouselComponent],
+
+  imports: [HeaderComponent, LeiterProfilComponent, StufenCarouselComponent, LoadStatusComponent, RouterLink],
   templateUrl: './stufen-detail.component.html',
-  styleUrl: './stufen-detail.component.css',
 })
 export class StufenDetailComponent {
-  private route = inject(ActivatedRoute);
-  private stufenService = inject(StufenService);
-
-  private stufeId = toSignal(
-    this.route.paramMap.pipe(map(p => p.get('id') ?? ''))
-  );
-
-  stufe = computed(() => this.stufenService.getById(this.stufeId() ?? ''));
-
-  leiter = computed(() =>
-    LEITER_DATA.filter(l => l.stufe === this.stufe()?.leiterStufe)
-  );
-
-  flippedCard = signal<string | null>(null);
-
-  onCardClick(cardId: string): void {
-    this.flippedCard.update(c => (c === cardId ? null : cardId));
-  }
+  readonly flippedCard = signal<string | null>(null);
+  onCardClick(id: string) { this.flippedCard.update(value => value === id ? null : id); }
+  readonly wp = inject(WordpressApiService);
+  private readonly service = inject(StufenService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly params = toSignal(this.route.paramMap, {requireSync:true});
+  private readonly query = toSignal(this.route.queryParamMap, {requireSync:true});
+  readonly stufe = computed(() => this.service.getById(this.params().get('id') ?? ''));
+  readonly groupIds = computed(() => (STUFE_GROUP_IDS[this.stufe()?.id ?? ''] ?? [])
+    .filter(id => !this.query().has('gruppe') || id === Number(this.query().get('gruppe'))));
+  readonly groups = computed(() => this.wp.groups().filter(g => this.groupIds().includes(g.id)));
+  readonly leiter = computed(() => this.wp.leiterteam().filter(p => this.groupIds().includes(p.groupId)));
 }

@@ -5,38 +5,41 @@
   <!-- Product Grid -->
   <div class="flex-1">
     <h2 class="text-2xl font-semibold text-white mb-6">Unsere Produkte</h2>
+    <app-load-status [sources]="[products]" [empty]="!products().length" />
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
 
-      @for (product of products; track product.id) {
+      @for (product of products(); track product.id) {
         <div class="bg-(--secondary) rounded-lg overflow-hidden shadow-md flex flex-col">
-          <img [src]="product.imageUrl" [alt]="product.name" class="w-full h-48 object-cover" />
+          @if (product.imageUrl) { <img [src]="product.imageUrl" [alt]="product.name" class="w-full h-48 object-cover" /> } @else { <div class="h-48 bg-white/20" aria-hidden="true"></div> }
 
           <div class="p-4 flex flex-col gap-3 flex-1">
             <h3 class="text-lg font-semibold">{{ product.name }}</h3>
-            <p class="text-[--background1] font-bold text-xl">CHF {{ product.price }}.–</p>
+            <p class="text-(--background1) font-bold text-xl">{{ money(product.cents) }}</p>
 
-            @if (product.hasSizes) {
+            @if (product.description) { <p class="text-sm text-gray-700">{{ product.description }}</p> }
+            @if (product.sizes.length) {
               <div class="flex gap-2 flex-wrap">
                 @for (size of product.sizes; track size) {
                   <button
-                    (click)="selectSize(product.id, size)"
-                    [class.bg-\[--background1\]]="selectedSizes()[product.id] === size"
-                    [class.text-white]="selectedSizes()[product.id] === size"
-                    class="border border-[--background1] rounded px-3 py-1 text-sm font-medium hover:bg-[--background1] hover:text-white transition-colors"
+                    (click)="selected[product.id] = size"
+                    [class.size-selected]="selected[product.id] === size"
+                    [attr.aria-pressed]="selected[product.id] === size"
+                    [class.text-white]="selected[product.id] === size"
+                    class="border border-(--background1) rounded px-3 py-1 text-sm font-medium hover:bg-(--background1) hover:text-white transition-colors"
                   >
                     {{ size }}
                   </button>
                 }
               </div>
-              @if (product.hasSizes && !selectedSizes()[product.id]) {
+              @if (product.sizes.length && !selected[product.id]) {
                 <p class="text-xs text-red-700">Bitte Grösse wählen</p>
               }
             }
 
             <button
-              (click)="addToCart(product)"
-              [disabled]="product.hasSizes && !selectedSizes()[product.id]"
-              class="mt-auto bg-[--background1] text-white rounded py-2 px-4 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+              (click)="add(product)"
+              [disabled]="product.sizes.length && !selected[product.id]"
+              class="mt-auto bg-(--background1) text-white rounded py-2 px-4 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
             >
               In den Warenkorb
             </button>
@@ -53,7 +56,7 @@
       <h2 class="text-xl font-semibold mb-4">
         Warenkorb
         @if (cartCount() > 0) {
-          <span class="ml-2 bg-[--background1] text-white text-sm rounded-full px-2 py-0.5">{{ cartCount() }}</span>
+          <span class="ml-2 bg-(--background1) text-white text-sm rounded-full px-2 py-0.5">{{ cartCount() }}</span>
         }
       </h2>
 
@@ -70,12 +73,12 @@
                 }
               </div>
               <div class="flex items-center gap-1">
-                <button (click)="updateQuantity(item, -1)" class="w-6 h-6 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">−</button>
+                <button aria-label="Anzahl verringern" (click)="change(item, -1)" class="w-6 h-6 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">−</button>
                 <span class="w-5 text-center">{{ item.quantity }}</span>
-                <button (click)="updateQuantity(item, 1)" class="w-6 h-6 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">+</button>
+                <button aria-label="Anzahl erhöhen" [disabled]="item.quantity >= 99" (click)="change(item, 1)" class="w-6 h-6 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">+</button>
               </div>
-              <p class="w-16 text-right font-medium">CHF {{ item.product.price * item.quantity }}.–</p>
-              <button (click)="removeFromCart(item)" class="text-red-600 hover:text-red-800 text-lg leading-none">×</button>
+              <p class="w-16 text-right font-medium">{{ money(item.product.cents * item.quantity) }}</p>
+              <button aria-label="Artikel entfernen" (click)="change(item, -item.quantity)" class="text-red-600 hover:text-red-800 text-lg leading-none">×</button>
             </div>
           }
         </div>
@@ -83,12 +86,12 @@
         <hr class="border-gray-400 mb-3" />
         <div class="flex justify-between font-bold text-lg mb-4">
           <span>Total</span>
-          <span>CHF {{ cartTotal() }}.–</span>
+          <span>{{ money(total()) }}</span>
         </div>
 
         <button
-          (click)="showCheckout.set(true)"
-          class="w-full bg-[--background1] text-white rounded py-2 px-4 font-semibold hover:opacity-80 transition-opacity"
+          (click)="checkout.showModal()"
+          class="w-full bg-(--background1) text-white rounded py-2 px-4 font-semibold hover:opacity-80 transition-opacity"
         >
           Zur Bestellung
         </button>
@@ -99,20 +102,19 @@
 </div>
 
 <!-- Order Success Banner -->
-@if (orderSent()) {
+@if (receipt(); as order) {
   <div class="mx-6 lg:mx-10 mb-6 bg-green-100 border border-green-400 text-green-800 rounded p-4 text-center font-semibold">
-    ✅ Bestellung eingegangen! Wir melden uns per E-Mail.
+    ✅ Bestellung #{{ order.id }} über {{ money(order.cents) }} ist eingegangen! Wir melden uns per E-Mail.
   </div>
 }
 
 <!-- Checkout Modal -->
-@if (showCheckout()) {
-  <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+<dialog #checkout aria-labelledby="checkout-title" (cancel)="pending() && $event.preventDefault()" class="m-auto bg-transparent p-4 w-full max-w-lg backdrop:bg-black/50">
     <div class="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6 flex flex-col gap-4">
 
       <div class="flex justify-between items-center">
-        <h2 class="text-xl font-bold">Bestellung aufgeben</h2>
-        <button (click)="showCheckout.set(false)" class="text-gray-500 hover:text-black text-2xl leading-none">×</button>
+        <h2 id="checkout-title" class="text-xl font-bold">Bestellung aufgeben</h2>
+        <button aria-label="Schliessen" [disabled]="pending()" (click)="checkout.close()" class="text-gray-500 hover:text-black text-2xl leading-none">×</button>
       </div>
 
       <!-- Order summary in modal -->
@@ -120,50 +122,50 @@
         @for (item of cart(); track item) {
           <div class="flex justify-between">
             <span>{{ item.product.name }}{{ item.size ? ' (' + item.size + ')' : '' }} × {{ item.quantity }}</span>
-            <span>CHF {{ item.product.price * item.quantity }}.–</span>
+            <span>{{ money(item.product.cents * item.quantity) }}</span>
           </div>
         }
         <hr class="my-1 border-gray-300" />
         <div class="flex justify-between font-bold">
           <span>Total</span>
-          <span>CHF {{ cartTotal() }}.–</span>
+          <span>{{ money(total()) }}</span>
         </div>
       </div>
 
-      <!-- Form -->
+      <form #orderForm="ngForm" (ngSubmit)="submit()" class="flex flex-col gap-4">
       <div class="flex flex-col gap-3">
         <label class="flex flex-col gap-1 text-sm font-medium">
           Name *
-          <input type="text" [value]="form().name" (input)="updateForm('name', $any($event.target).value)"
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1]"
+          <input required maxlength="160" type="text" name="name" [(ngModel)]="customer.name" [disabled]="pending()"
+            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
             placeholder="Vor- und Nachname" />
         </label>
 
         <label class="flex flex-col gap-1 text-sm font-medium">
           E-Mail *
-          <input type="email" [value]="form().email" (input)="updateForm('email', $any($event.target).value)"
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1]"
+          <input required email maxlength="254" type="email" name="email" [(ngModel)]="customer.email" [disabled]="pending()"
+            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
             placeholder="deine@email.ch" />
         </label>
 
         <label class="flex flex-col gap-1 text-sm font-medium">
           Telefon *
-          <input type="tel" [value]="form().phone" (input)="updateForm('phone', $any($event.target).value)"
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1]"
+          <input required type="tel" name="phone" [(ngModel)]="customer.phone" [disabled]="pending()"
+            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
             placeholder="+41 79 123 45 67" />
         </label>
 
         <label class="flex flex-col gap-1 text-sm font-medium">
           Adresse <span class="text-gray-400 font-normal">(optional)</span>
-          <input type="text" [value]="form().address" (input)="updateForm('address', $any($event.target).value)"
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1]"
+          <input type="text" name="address" [(ngModel)]="customer.address" [disabled]="pending()"
+            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1)"
             placeholder="Strasse, PLZ Ort" />
         </label>
 
         <label class="flex flex-col gap-1 text-sm font-medium">
           Bemerkungen
-          <textarea [value]="form().notes" (input)="updateForm('notes', $any($event.target).value)"
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[--background1] resize-none"
+          <textarea name="notes" [(ngModel)]="customer.notes" [disabled]="pending()"
+            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-(--background1) resize-none"
             rows="3" placeholder="Weitere Wünsche oder Fragen..."></textarea>
         </label>
       </div>
@@ -171,13 +173,14 @@
       <p class="text-xs text-gray-500">* Pflichtfelder. Die Bezahlung erfolgt nach Kontaktaufnahme.</p>
 
       <button
-        (click)="submitOrder()"
-        [disabled]="!isFormValid()"
-        class="w-full bg-[--background1] text-white rounded py-3 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+        type="submit"
+        [disabled]="pending() || orderForm.invalid || !customer.name.trim() || !cart().length"
+        class="w-full bg-(--background1) text-white rounded py-3 font-semibold hover:opacity-80 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
       >
         Bestellung absenden
       </button>
 
+      @if (error()) { <p role="alert" class="text-sm text-red-700">{{ error() }}</p> }
+      </form>
     </div>
-  </div>
-}
+</dialog>

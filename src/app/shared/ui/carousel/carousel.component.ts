@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /** One slide = one photo, one theme, one button */
@@ -18,6 +18,7 @@ export interface Slide {
 @Component({
   selector: 'app-carousel',
   imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './carousel.component.html',
 })
 export class CarouselComponent {

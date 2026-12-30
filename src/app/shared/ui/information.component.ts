@@ -1,10 +1,11 @@
 import { HeaderComponent } from './header/header.component';
 import { BandComponent } from './band/band.component';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 @Component({
   imports: [HeaderComponent, BandComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-header>{{ title }}</app-header><app-band tone="light" class="grow">
   <!-- Text on the left, the short facts and links on the right -->
   <div class="grid gap-10 lg:grid-cols-[1fr_20rem] items-start">
@@ -31,31 +32,6 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
           <hr class="my-3 border-black/15">
           <h2 class="side-label font-sans">Heimverwaltung</h2>
           <a class="link-more" routerLink="/elternkomitee">Zum Elternkomitee</a>
-        </aside>
-      }
-      @case ('kalender') {
-        <main class="prose-page">
-          <p class="lead">Im Jahreskalender findest du die wichtigsten Abteilungstermine und die Treffen der Biber.</p>
-          <p><a class="inline-block bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors" href="https://calendar.google.com/calendar/embed?src=5edpu07jdsvae396mc65sttl2o%40group.calendar.google.com&amp;ctz=Europe/Zurich">Jahreskalender öffnen</a></p>
-        </main>
-        <aside class="flex flex-col gap-2 lg:border-l lg:border-black/15 lg:pl-10">
-          <h2 class="side-label font-sans">Nächster Samstag</h2>
-          <p>Treffpunkt, Zeit und was du mitnehmen musst.</p>
-          <a class="link-more" routerLink="/aktivitaeten">Zu den Aktivitäten</a>
-          <hr class="my-3 border-black/15">
-          <h2 class="side-label font-sans">Jahresprogramm</h2>
-          <a class="link-more" routerLink="/downloads">Zu den Downloads</a>
-        </aside>
-      }
-      @case ('jubilaeum') {
-        <main class="prose-page">
-          <p class="lead">Zum 100-jährigen Bestehen trafen sich Biber, Wölfe, Pfadis, Eltern und Ehemalige auf dem Festplatz im Schachen bei Herisau.</p>
-          <p><a class="inline-block bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors" routerLink="/bilder/gallery/100-jahre-jubilaeum">Fotos vom Jubiläum ansehen</a></p>
-        </main>
-        <aside class="flex flex-col gap-2 lg:border-l lg:border-black/15 lg:pl-10">
-          <h2 class="side-label font-sans">Festplatz</h2>
-          <p>Schachen bei Herisau</p>
-          <a class="link-more" href="https://www.openstreetmap.org/?mlat=47.37939&amp;mlon=9.23354#map=16/47.37939/9.23354">Auf der Karte ansehen</a>
         </aside>
       }
       @case ('impressum') {

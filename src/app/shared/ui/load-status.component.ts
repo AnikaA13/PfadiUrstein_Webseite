@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 interface Collection {
   (): unknown[];
@@ -11,6 +11,7 @@ interface Collection {
 @Component({
   selector: 'app-load-status',
   host: { '[hidden]': '!failed() && !loading() && !empty()', class: 'block' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div role="status" aria-live="polite" class="py-4">
       @if (failed()) {

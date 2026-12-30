@@ -1,4 +1,4 @@
-import { Component, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { BandComponent } from '../../../shared/ui/band/band.component';
@@ -18,6 +18,7 @@ interface Card { id: number; title: string; color: string; nextEvent: WpEvent | 
 
   imports: [HeaderComponent, BandComponent, LoadStatusComponent, SwissDatePipe, RouterLink, SignupComponent],
   templateUrl: './aktivitaeten-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './aktivitaeten-list.component.css',
 })
 export class AktivitaetenListComponent {

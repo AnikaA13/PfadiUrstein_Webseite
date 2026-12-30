@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
@@ -13,6 +13,7 @@ import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
   selector: 'app-stufen-detail',
 
   imports: [HeaderComponent, BandComponent, LeiterProfilComponent, StufenCarouselComponent, LoadStatusComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './stufen-detail.component.html',
 })
 export class StufenDetailComponent {

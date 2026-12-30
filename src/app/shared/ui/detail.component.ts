@@ -1,6 +1,6 @@
 import { HeaderComponent } from './header/header.component';
 import { BandComponent } from './band/band.component';
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
@@ -23,6 +23,7 @@ interface Detail extends WpPostBase {
 
 @Component({
   imports: [HeaderComponent, BandComponent, SignupComponent, LoadStatusComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-header>{{ result.hasValue() ? result.value().title.rendered : missing() ? 'Seite nicht gefunden' : 'Pfadi Urstein' }}</app-header>
   @if (result.isLoading()) { <app-band tone="light" class="grow"><p role="status">Wird geladen …</p></app-band> }
   @else if (result.error()) {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { LagerService } from '../../data/lager.service';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { BandComponent } from '../../../shared/ui/band/band.component';
@@ -12,6 +12,7 @@ import { StufenService } from '../../../ueber-uns/data/stufen.service';
   selector: 'app-lager-list',
   imports: [HeaderComponent, BandComponent, LoadStatusComponent, SwissDatePipe, RouterLink],
   templateUrl: './lager-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './lager-list.component.css'
 })
 export class LagerListComponent {

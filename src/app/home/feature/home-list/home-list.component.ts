@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CarouselComponent, Slide } from '../../../shared/ui/carousel/carousel.component';
 import { BandComponent } from '../../../shared/ui/band/band.component';
 import { HomeService } from '../../data/home.service';
@@ -12,6 +12,7 @@ import { StufenService } from '../../../ueber-uns/data/stufen.service';
   selector: 'app-home-list',
   imports: [CarouselComponent, BandComponent, LoadStatusComponent, SwissDatePipe, RouterLink],
   templateUrl: './home-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home-list.component.css',
 })
 export class HomeListComponent {

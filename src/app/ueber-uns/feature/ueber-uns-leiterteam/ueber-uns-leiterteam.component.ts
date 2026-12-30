@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { BandComponent } from '../../../shared/ui/band/band.component';
 import { LeiterProfilComponent } from '../../shared/leiter-profil/leiter-profil.component';
@@ -18,6 +18,7 @@ function sortStufenleiterFirst(a: WpLeiter, b: WpLeiter): number {
   selector: 'app-ueber-uns-leiterteam',
   imports: [HeaderComponent, BandComponent, LeiterProfilComponent, LoadStatusComponent],
   templateUrl: './ueber-uns-leiterteam.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ueber-uns-leiterteam.component.css',
 })
 export class UeberUnsLeiterteamComponent {

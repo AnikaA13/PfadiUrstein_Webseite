@@ -1,9 +1,10 @@
-import { Component, input, signal, computed } from '@angular/core';
+import { Component, input, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-stufen-carousel',
   imports: [],
   templateUrl: './stufen-carousel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stufen-carousel.component.css',
 })
 export class StufenCarouselComponent {

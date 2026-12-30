@@ -1,5 +1,5 @@
 import { BandComponent } from '../../../shared/ui/band/band.component';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
@@ -8,7 +8,8 @@ import { StufenService } from '../../../ueber-uns/data/stufen.service';
 
 @Component({
   selector: 'app-kontakt-list',
-  imports:[BandComponent, HeaderComponent, FormsModule, RouterLink], templateUrl:'./kontakt-list.component.html'})
+  imports:[BandComponent, HeaderComponent, FormsModule, RouterLink], changeDetection: ChangeDetectionStrategy.Eager,
+ templateUrl:'./kontakt-list.component.html'})
 export class KontaktListComponent implements OnInit {
   private readonly wp = inject(WordpressApiService);
   private readonly stufenService = inject(StufenService);

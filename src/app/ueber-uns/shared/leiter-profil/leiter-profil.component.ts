@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
 
 import { WpLeiter } from '../../../shared/models/wp-types';
 
@@ -6,6 +6,7 @@ import { WpLeiter } from '../../../shared/models/wp-types';
   selector: 'app-leiter-profil',
   imports: [],
   templateUrl: './leiter-profil.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './leiter-profil.component.css',
 })
 export class LeiterProfilComponent {

@@ -1,10 +1,11 @@
-import { Component, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, inject, input, linkedSignal, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WordpressApiService } from '../../shared/data/wordpress-api.service';
 import { SwissDatePipe } from '../../shared/ui/swiss-date.pipe';
 
 @Component({
   selector: 'app-signup', imports: [FormsModule, SwissDatePipe],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './signup.component.html',
 })
 export class SignupComponent {

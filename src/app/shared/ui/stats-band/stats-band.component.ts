@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
 
 export interface Stat {
   value: number;
@@ -13,6 +13,7 @@ export interface Stat {
   selector: 'app-stats-band',
   imports: [],
   templateUrl: './stats-band.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stats-band.component.css',
 })
 export class StatsBandComponent {

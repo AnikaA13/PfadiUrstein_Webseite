@@ -1,4 +1,4 @@
-import { Component, booleanAttribute, input } from '@angular/core';
+import { Component, booleanAttribute, input, ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Full-width section. The content sits in the same centred column as the rest of the site.
@@ -9,6 +9,7 @@ import { Component, booleanAttribute, input } from '@angular/core';
   imports: [],
   templateUrl: './band.component.html',
   styleUrl: './band.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { class: 'flex flex-col' },
 })
 export class BandComponent {

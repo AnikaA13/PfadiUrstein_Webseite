@@ -1,6 +1,6 @@
 import { HeaderComponent } from './header/header.component';
 import { BandComponent } from './band/band.component';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ interface Archive { title:string; entries:Entry[] }
 
 @Component({
   imports: [HeaderComponent, BandComponent, RouterLink, FormsModule, LoadStatusComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<app-header>{{ result.hasValue() ? result.value().title : title }}</app-header><app-band tone="light" class="grow"><main class="space-y-4">
     @if (page === 'wiki') {
       <app-load-status [sources]="[facts]" [empty]="!facts().length" />

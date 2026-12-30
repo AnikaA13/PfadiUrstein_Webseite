@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WordpressApiService } from '../../../shared/data/wordpress-api.service';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
@@ -9,6 +9,7 @@ import { LeiterProfilComponent } from '../../../ueber-uns/shared/leiter-profil/l
 @Component({
   selector: 'app-elternkomitee-list',
   imports: [HeaderComponent, BandComponent, LoadStatusComponent, LeiterProfilComponent, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './elternkomitee-list.component.html',
 })
 export class ElternkomiteListComponent {

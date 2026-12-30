@@ -1,6 +1,6 @@
 import { BandComponent } from '../../../shared/ui/band/band.component';
 import { SwissDatePipe } from '../../../shared/ui/swiss-date.pipe';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { WordpressApiService } from '../../../shared/data/wordpress-api.service';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
@@ -8,7 +8,8 @@ import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
 
 @Component({
   selector: 'app-downloads-list',
-  imports: [BandComponent, SwissDatePipe, HeaderComponent, LoadStatusComponent], templateUrl: './downloads-list.component.html'})
+  imports: [BandComponent, SwissDatePipe, HeaderComponent, LoadStatusComponent], changeDetection: ChangeDetectionStrategy.Eager,
+ templateUrl: './downloads-list.component.html'})
 export class DownloadsListComponent {
   readonly downloads = inject(WordpressApiService).downloads;
   readonly documents = computed(() => this.downloads().filter(d => d.download_url));

@@ -13,9 +13,9 @@ function page_titles() {
     return [''=>'Startseite', 'aktivitaeten'=>'Aktivitäten', 'lager'=>'Lager', 'leiterteam'=>'Leiterteam',
         'kontakt'=>'Kontakt', 'stufen'=>'Stufen', 'stufen/biber'=>'Biberstufe', 'stufen/woelfe'=>'Wolfsstufe',
         'stufen/pfader'=>'Pfadistufe', 'stufen/pio'=>'Piostufe', 'downloads'=>'Downloads', 'ueber-uns'=>'Über uns',
-        'elternkomitee'=>'Elternkomitee','apv'=>'Alt-Pfader-Verein','abteilungskomitee'=>'Abteilungskomitee',
+        'elternkomitee'=>'Elternkomitee','apv'=>'Alt-Pfader-Verein',
         'shop'=>'Pfadi-Shop', 'schnuppern'=>'Schnuppern', 'wiki'=>'Pfadi ABC', 'pfadiheim'=>'Pfadiheim',
-        'jubilaeum'=>'100 Jahre Pfadi Urstein', 'kalender'=>'Jahreskalender', 'bilder'=>'Bilder', 'impressum'=>'Impressum und Datenschutz',
+        'bilder'=>'Bilder', 'impressum'=>'Impressum und Datenschutz',
         'suche'=>'Suche','offline'=>'Offline'];
 }
 function redirects() {
@@ -23,7 +23,8 @@ function redirects() {
         'gruppen/biberstufe'=>'stufen/biber','gruppen/kelten'=>'stufen/pfader','gruppen/piostufe'=>'stufen/pio',
         'gruppen/puma'=>'stufen/woelfe?gruppe=3','gruppen/cobra'=>'stufen/woelfe?gruppe=4',
         'kontakt/elternrat'=>'elternkomitee','kontakt/leiterteam'=>'leiterteam','uber-uns/downloads'=>'downloads',
-        'uber-uns/kalender'=>'kalender','uber-uns/pfadiheim'=>'pfadiheim','uber-uns/informationen-zu-lagern'=>'lager',
+        'uber-uns/kalender'=>'aktivitaeten','kalender'=>'aktivitaeten','jubilaeum'=>'bilder',
+        'abteilungskomitee'=>'elternkomitee','uber-uns/pfadiheim'=>'pfadiheim','uber-uns/informationen-zu-lagern'=>'lager',
         'fotos'=>'bilder','bilder-neu'=>'bilder','new_order_action'=>'shop'];
 }
 

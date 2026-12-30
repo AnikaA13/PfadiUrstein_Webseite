@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { BandComponent } from '../../../shared/ui/band/band.component';
@@ -15,6 +15,7 @@ const blank = () => ({ name: '', email: '', phone: '', address: '', notes: '' })
 
   imports: [HeaderComponent, BandComponent, FormsModule, LoadStatusComponent],
   styleUrl: './shop-list.component.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shop-list.component.html',
 })
 export class ShopListComponent {

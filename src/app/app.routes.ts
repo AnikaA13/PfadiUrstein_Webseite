@@ -29,9 +29,12 @@ export const appRoutes: Routes = [
   {path:'kontakt',component:KontaktListComponent,title:'Kontakt'},
   {path:'elternkomitee',component:ElternkomiteListComponent,title:'Elternkomitee'},
   {path:'abteilungskomitee', redirectTo:'elternkomitee', pathMatch:'full'},
+  // Removed pages: old links land on the closest page that still exists
+  {path:'kalender', redirectTo:'aktivitaeten', pathMatch:'full'},
+  {path:'jubilaeum', redirectTo:'bilder', pathMatch:'full'},
   {path:'schnuppern',component:SchnuppernListComponent,title:'Schnuppern'},
   ...Object.entries({apv:'Alt-Pfader-Verein',pfadiheim:'Pfadiheim',
-    kalender:'Jahreskalender',jubilaeum:'100 Jahre Pfadi Urstein',impressum:'Impressum und Datenschutz',offline:'Offline'})
+    impressum:'Impressum und Datenschutz',offline:'Offline'})
     .map(([path,label]) => ({path,title:label,data:{label},component:InformationComponent})),
   ...Object.entries({wiki:'Pfadi ABC',bilder:'Bilder','bilder/gallery/:slug':'Galerie',suche:'Suche'})
     .map(([path,label]) => ({path,title:label,data:{label},component:ArchiveComponent})),

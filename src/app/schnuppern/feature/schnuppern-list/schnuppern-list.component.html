@@ -1,38 +1,44 @@
 <app-header image="header-schnuppern" position="50% 40%">Schnuppern</app-header>
-<app-page-card><main class="p-6 md:p-8 space-y-6 text-gray-700">
-  <section class="space-y-3">
-    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Komm vorbei und probier die Pfadi aus</h2>
-    <p>Dein Kind möchte die Pfadi kennenlernen? Es kann an einem Samstagnachmittag unverbindlich mitmachen. Schreib uns kurz, dann sagen wir dir, wann und wo die nächste passende Aktivität stattfindet.</p>
+<main>
+<app-band>
+  <section class="space-y-4 max-w-3xl">
+    <h2 class="text-3xl md:text-4xl font-bold">Komm vorbei und probier die Pfadi aus</h2>
+    <p class="text-lg leading-relaxed">Dein Kind möchte die Pfadi kennenlernen? Es kann an einem Samstagnachmittag unverbindlich mitmachen. Schreib uns kurz, dann sagen wir dir, wann und wo die nächste passende Aktivität stattfindet.</p>
     <a routerLink="/kontakt" [queryParams]="{thema: 'schnuppern'}"
-      class="inline-block bg-(--background1) text-white font-semibold rounded-lg px-5 py-2.5 hover:bg-(--urstein-red-dark) transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--background1)">
+      class="inline-block bg-white text-(--urstein-red-ink) rounded-lg px-5 py-2.5 font-semibold hover:bg-white/85 transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
       Schnupperbesuch anfragen
     </a>
   </section>
+</app-band>
 
-  <section class="space-y-3">
-    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">Welche Stufe passt?</h2>
-    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 list-none p-0">
+<app-band tone="light">
+  <section class="space-y-5">
+    <h2 class="text-3xl md:text-4xl font-bold">Welche Stufe passt?</h2>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 list-none p-0">
       @for (stufe of stufen(); track stufe.id) {
-        <li class="bg-white rounded-xl shadow p-4 border-l-4 flex flex-col gap-2" [style.border-color]="stufe.color">
-          <h3 class="text-lg font-bold text-gray-800">{{ stufe.name }}</h3>
-          <p class="text-sm">{{ stufe.ageRange }}</p>
-          <div class="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <a class="underline" [routerLink]="['/stufen', stufe.id]">Mehr zur {{ stufe.name }}</a>
-            <a class="underline font-semibold" routerLink="/kontakt" [queryParams]="{thema: 'schnuppern', stufe: stufe.id}">Hier schnuppern</a>
+        <li class="bg-white text-gray-900 border-t-4 rounded-xl shadow-md p-5 flex flex-col gap-2" [style.border-color]="stufe.color">
+          <h3 class="text-lg font-bold">{{ stufe.name }}</h3>
+          <p class="text-sm font-semibold text-gray-800">{{ stufe.ageRange }}</p>
+          <div class="mt-auto pt-2 flex flex-col gap-1 text-sm">
+            <a class="link-more" [routerLink]="['/stufen', stufe.id]">Mehr zur {{ stufe.name }}</a>
+            <a class="link-more" routerLink="/kontakt" [queryParams]="{thema: 'schnuppern', stufe: stufe.id}">Hier schnuppern</a>
           </div>
         </li>
       }
     </ul>
     <p>Bei 6 oder 7 Jahren passen manchmal Biber und Wölfe. Schreib uns einfach das Alter deines Kindes, die Abteilungsleitung hilft dir bei der Wahl.</p>
   </section>
+</app-band>
 
-  <section class="space-y-3">
-    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">So geht es weiter</h2>
-    <ol class="list-decimal pl-6 space-y-2">
+<app-band>
+  <section class="space-y-4 max-w-3xl">
+    <h2 class="text-3xl md:text-4xl font-bold">So geht es weiter</h2>
+    <ol class="list-decimal pl-6 space-y-2 leading-relaxed">
       <li>Du schickst uns über das Kontaktformular den Vornamen und das Alter deines Kindes. Einen Pfadinamen braucht es dafür nicht.</li>
       <li>Die Leitung meldet sich bei dir mit Datum, Treffpunkt und dem, was dein Kind mitnehmen soll.</li>
       <li>Dein Kind kommt am Samstag vorbei, am besten mit wetterfesten Kleidern und guten Schuhen, denn wir sind meistens draussen.</li>
     </ol>
-    <p>Die aktuellen Treffpunkte und Zeiten aller Gruppen findest du auch unter <a class="underline" routerLink="/aktivitaeten">Aktivitäten</a>.</p>
+    <p>Die aktuellen Treffpunkte und Zeiten aller Stufen findest du auch unter <a class="link link-light" routerLink="/aktivitaeten">Aktivitäten</a>.</p>
   </section>
-</main></app-page-card>
+</app-band>
+</main>

@@ -17,7 +17,10 @@ export interface StufeData {
   leiterStufe: string;
 }
 
-/** Static mapping: Angular stufe id → WP group IDs for color/description lookup */
+/**
+ * Static mapping: Angular stufe id → WP group IDs for color/description lookup.
+ * Each Stufe has one group today, so pages show the Stufe name and not the group name.
+ */
 export const STUFE_GROUP_IDS: Record<string, number[]> = {
   biber:   [2],
   woelfe:  [3, 4],
@@ -31,7 +34,7 @@ const STUFEN_STATIC: StufeData[] = [
     name: 'Biberstufe',
     ageRange: '4–7 Jahre',
     leiterStufe: 'Biberstufe',
-    color: '#8B4513',
+    color: 'var(--stufe-biber)',
     description:
       'In der Biberstufe steigen die Kinder ins Pfadileben ein. Etwa alle drei bis vier Wochen treffen wir uns an einem Samstagnachmittag beim Pfadiheim, meistens draussen im Wald. Eine Aktivität dauert höchstens etwa zweieinhalb Stunden, und immer ist mindestens eine Leitungsperson über 20 dabei.',
     imageUrls: [
@@ -49,11 +52,11 @@ const STUFEN_STATIC: StufeData[] = [
   {
     id: 'woelfe',
     name: 'Wolfsstufe',
-    ageRange: '6–11 Jahre · Gruppen Puma und Cobra',
+    ageRange: '6–11 Jahre',
     leiterStufe: 'Wolfsstufe',
-    color: '#556B2F',
+    color: 'var(--stufe-woelfe)',
     description:
-      'Bei den Wölfen sind die Kinder in den Gruppen Puma und Cobra unterwegs. Jede Aktivität erzählt eine Geschichte: Mal helfen die Wölfe Mogli im Dschungel, mal befreien sie den Yeti. Dabei entdecken sie die Natur, spielen viel draussen und werden Schritt für Schritt selbstständiger.',
+      'Bei den Wölfen erleben die Kinder jeden Samstag ein Abenteuer. Jede Aktivität erzählt eine Geschichte: Mal helfen die Wölfe Mogli im Dschungel, mal befreien sie den Yeti. Dabei entdecken sie die Natur, spielen viel draussen und werden Schritt für Schritt selbstständiger.',
     imageUrls: [
       'assets/Pictures/woelfe-1.jpg',
       'assets/Pictures/woelfe-2.jpg',
@@ -69,11 +72,11 @@ const STUFEN_STATIC: StufeData[] = [
   {
     id: 'pfader',
     name: 'Pfadistufe',
-    ageRange: '11–15 Jahre · Gruppe Kelten',
+    ageRange: '11–15 Jahre',
     leiterStufe: 'Pfadistufe',
-    color: '#4682B4',
+    color: 'var(--stufe-pfader)',
     description:
-      'In der Pfadistufe sind die Jugendlichen der Gruppe Kelten oft draussen unterwegs. Sie lernen Pfaditechnik, machen Spiel und Sport und erleben auch besinnliche Momente. Höhepunkt des Jahres ist das Sommer- oder Herbstlager, in dem sie ihre Lagerbauten selbst aufstellen.',
+      'In der Pfadistufe sind die Jugendlichen oft draussen unterwegs. Sie lernen Pfaditechnik, machen Spiel und Sport und erleben auch besinnliche Momente. Höhepunkt des Jahres ist das Sommer- oder Herbstlager, in dem sie ihre Lagerbauten selbst aufstellen.',
     imageUrls: [
       'assets/Pictures/pfadi-1.jpg',
       'assets/Pictures/pfadi-2.jpg',
@@ -91,7 +94,7 @@ const STUFEN_STATIC: StufeData[] = [
     name: 'Piostufe',
     ageRange: '15–17 Jahre',
     leiterStufe: 'Piostufe',
-    color: '#8B008B',
+    color: 'var(--stufe-pio)',
     description:
       'In der Piostufe planen die Jugendlichen eigene Projekte und Unternehmungen und bereiten sich darauf vor, später selbst Verantwortung im Leiterteam zu übernehmen.',
     imageUrls: [
@@ -129,6 +132,13 @@ export class StufenService {
       };
     });
   });
+
+  /** Stufe names for WordPress groups, without repeats. A group without a Stufe keeps its own title */
+  namesForGroups(groups: { id: number; title: string }[]): string[] {
+    const names = groups.map(group =>
+      STUFEN_STATIC.find(stufe => STUFE_GROUP_IDS[stufe.id]?.includes(group.id))?.name ?? group.title);
+    return [...new Set(names)];
+  }
 
   getAll(): StufeData[] {
     return this.stufen();

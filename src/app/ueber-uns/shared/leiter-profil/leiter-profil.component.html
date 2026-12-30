@@ -2,14 +2,14 @@
   <div class="flip-card-inner" [class.flipped]="flipped()">
 
     <!-- Front -->
-    <div [attr.aria-hidden]="flipped()" class="flip-card-front bg-(--secondary) flex flex-col items-center p-3 gap-2">
+    <div [attr.aria-hidden]="flipped()" class="flip-card-front bg-white text-gray-900 shadow-md flex flex-col items-center p-3 gap-2">
       @if (person().imageUrl) {
       <img
         [src]="person().imageUrl"
         [alt]="person().name"
         class="w-full h-44 object-cover rounded"
       />
-      } @else { <span class="w-full h-44 rounded bg-white/60 flex items-center justify-center" aria-hidden="true"><img src="assets/Pictures/logo-nav.png" alt="" class="h-16 w-auto opacity-70"></span> }
+      } @else { <span class="w-full h-44 rounded bg-(--secondary)/40 flex items-center justify-center" aria-hidden="true"><img src="assets/Pictures/logo-nav.png" alt="" class="h-16 w-auto opacity-70"></span> }
       @if (isStufenleiter()) {
         <span class="bg-(--background1) text-white text-xs px-2 py-0.5 rounded-full font-semibold">
           Stufenleiter
@@ -20,9 +20,9 @@
     </div>
 
     <!-- Back -->
-    <div [attr.aria-hidden]="!flipped()" class="flip-card-back flex flex-col justify-center gap-2 p-4 text-black">
+    <div [attr.aria-hidden]="!flipped()" class="flip-card-back shadow-md flex flex-col justify-center gap-2 p-4">
       <p class="font-bold text-sm">{{ person().funktion }}</p>
-      <hr class="border-white/30" />
+      <hr class="border-black/15" />
       @if (person().beruf) { <p class="text-xs"><span class="font-semibold">Beruf:</span> {{ person().beruf }}</p> }
       @if (person().seitPfadi) { <p class="text-xs"><span class="font-semibold">In der Pfadi seit</span> {{ person().seitPfadi }}</p> }
       @if (person().seitLeiter) { <p class="text-xs"><span class="font-semibold">Leitend seit</span> {{ person().seitLeiter }}</p> }

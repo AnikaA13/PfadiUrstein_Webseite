@@ -1,18 +1,18 @@
 <h1 class="sr-only">Pfadi Urstein Herisau</h1>
 <app-carousel [slides]="slides" />
 
-<app-page-card>
-  <section id="was-ist-pfadi" class="scroll-mt-16 p-6 md:p-10 grid md:grid-cols-2 gap-8 items-center">
+<app-band tone="light">
+  <section id="was-ist-pfadi" class="scroll-mt-24 grid md:grid-cols-2 gap-8 md:gap-14 items-center">
     <img src="assets/Pictures/home-baum.jpg" alt="Zwei Pfadis klettern lachend auf einen Baum" loading="lazy"
-      class="w-full h-72 md:h-96 object-cover rounded-lg shadow-md">
+      class="w-full h-72 md:h-96 object-cover rounded-xl shadow-lg">
     <div class="space-y-4">
-      <h2 class="font-serif text-3xl md:text-4xl font-bold text-gray-900">Was ist Pfadi?</h2>
-      <p class="text-gray-800 leading-relaxed">
+      <h2 class="text-3xl md:text-4xl font-bold">Was ist Pfadi?</h2>
+      <p class="leading-relaxed">
         Die Pfadibewegung wurde von Lord Baden-Powell gegründet und ist heute mit 25 Millionen Mitgliedern die
         weltweit grösste Jugendorganisation. In der Schweiz vereint die Pfadibewegung Schweiz (PBS) rund 50'000
         Pfadfinderinnen und Pfadfinder.
       </p>
-      <p class="text-gray-800 leading-relaxed">
+      <p class="leading-relaxed">
         Die Pfadi Urstein Herisau ist seit über 100 Jahren Teil dieser Gemeinschaft. Kinder und Jugendliche aus
         Herisau, Waldstatt, Urnäsch, Hundwil und Schwellbrunn erleben bei uns Abenteuer in der Natur, Freundschaft
         und unvergessliche Lager.
@@ -23,30 +23,63 @@
       </div>
     </div>
   </section>
-</app-page-card>
-<app-page-card>
-  <section class="p-6 md:p-8">
-    <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Aktuelles</h2>
+</app-band>
+
+<!-- Which group fits my child? Straight to each Stufe -->
+<app-band>
+  <section>
+    <h2 class="text-3xl md:text-4xl font-bold">Für jedes Alter die passende Stufe</h2>
+    <p class="text-lg leading-relaxed mt-3 mb-8 max-w-3xl">Von den Bibern bis zu den Pios: Die Kinder und Jugendlichen sind mit Gleichaltrigen unterwegs.</p>
+    <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 list-none p-0">
+      @for (stufe of stufen(); track stufe.id) {
+        <li>
+          <a [routerLink]="['/stufen', stufe.id]" [style.border-color]="stufe.color"
+            class="h-full bg-white text-gray-900 border-t-4 rounded-xl shadow-md p-6 flex flex-col gap-2 hover:shadow-lg hover:-translate-y-0.5 transition motion-reduce:transform-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+            <h3 class="text-xl font-bold">{{ stufe.name }}</h3>
+            <p class="text-sm font-semibold text-gray-800">{{ stufe.ageRange }}</p>
+            <span class="mt-auto pt-3 text-sm link-more">Mehr zur {{ stufe.name }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+</app-band>
+
+<app-band tone="light">
+  <section>
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">Aktuelles</h2>
     <app-load-status [sources]="[wp.news,wp.camps,wp.events,wp.groups,wp.places]" [empty]="!feedItems().length" />
     <div class="flex flex-col gap-4">
       @for (item of feedItems(); track item.post.id) {
-        <article class="flex gap-4 bg-white rounded-xl shadow p-4 hover:shadow-md transition-shadow">
+        <article class="flex gap-4 bg-white text-gray-900 rounded-xl shadow-md p-4 hover:shadow-lg transition-shadow">
           @if (item.post.image) { <img [src]="item.post.image" alt="" class="w-20 h-20 object-cover rounded shrink-0"> }
           @else if (item.type !== 'news') { <div class="w-20 h-20 rounded shrink-0 flex items-center justify-center text-white font-bold text-sm"
-            [style.background-color]="item.type === 'event' ? '#556B2F' : '#4682B4'">{{ item.type === 'event' ? 'Übung' : 'Lager' }}</div> }
+            [class]="item.type === 'event' ? 'bg-(--background1)' : 'bg-(--urstein-red-dark)'">{{ item.type === 'event' ? 'Übung' : 'Lager' }}</div> }
           <div><span class="text-xs font-semibold text-(--urstein-red-ink) uppercase tracking-wide">{{ item.type === 'event' ? 'Übung' : item.type === 'camp' ? 'Lager' : 'News' }}</span>
             <h3 class="font-bold text-gray-900"><a class="hover:underline" [routerLink]="item.post.link">{{ item.post.title.rendered }}</a></h3>
             @switch (item.type) {
-              @case ('event') { <p class="text-sm text-gray-500">{{ item.post.meta.start_time | swissDate:true }} · {{ item.placeName }}</p>
+              @case ('event') { <p class="text-sm text-gray-600">{{ item.post.meta.start_time | swissDate:true }} · {{ item.placeName }}</p>
                 @if (item.post.meta.bring) { <p class="text-sm text-gray-600 mt-1">Mitnehmen: {{ item.post.meta.bring }}</p> }
-                <a class="text-sm text-(--urstein-red-ink) font-semibold underline" [routerLink]="item.post.link">An- oder abmelden</a> }
-              @case ('camp') { <p class="text-sm text-gray-500">{{ item.post.meta.start_date | swissDate }} – {{ item.post.meta.end_date | swissDate }}</p>
+                <a class="text-sm link-more" [routerLink]="item.post.link">An- oder abmelden</a> }
+              @case ('camp') { <p class="text-sm text-gray-600">{{ item.post.meta.start_date | swissDate }} – {{ item.post.meta.end_date | swissDate }}</p>
                 <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ item.post.meta.description }}</p> }
-              @case ('news') { <p class="text-sm text-gray-500">{{ item.post.date | swissDate }}</p> }
+              @case ('news') { <p class="text-sm text-gray-600">{{ item.post.date | swissDate }}</p> }
             }
           </div>
         </article>
       }
     </div>
   </section>
-</app-page-card>
+</app-band>
+
+<!-- Closing invitation: the one thing a new family should do next -->
+<app-band>
+  <section class="text-center max-w-2xl mx-auto">
+    <h2 class="text-3xl md:text-4xl font-bold">Lust auf Pfadi?</h2>
+    <p class="text-lg leading-relaxed mt-3">Dein Kind kann an einem Samstagnachmittag unverbindlich mitmachen. Schreib uns, und wir sagen dir, wann und wo die nächste passende Aktivität stattfindet.</p>
+    <div class="flex flex-wrap justify-center gap-3 mt-6">
+      <a routerLink="/schnuppern" class="bg-white text-(--urstein-red-ink) rounded-lg px-5 py-2.5 font-semibold hover:bg-white/85 transition-colors">Schnuppern kommen</a>
+      <a routerLink="/kontakt" class="border-2 border-white text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-white/15 transition-colors">Kontakt aufnehmen</a>
+    </div>
+  </section>
+</app-band>

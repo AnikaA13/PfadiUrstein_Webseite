@@ -23,5 +23,5 @@
 }
 
 .flip-card-back {
-  @apply rotate-y-180 bg-(--secondary) text-black;
+  @apply rotate-y-180 bg-white text-gray-900;
 }

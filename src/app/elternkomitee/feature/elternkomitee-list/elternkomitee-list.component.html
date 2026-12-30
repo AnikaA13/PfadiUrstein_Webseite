@@ -1,7 +1,15 @@
 <app-header image="hero-leiterteam" position="50% 35%">Elternkomitee</app-header>
 
-<div class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-6 md:my-10">
-  <h2 class="text-2xl md:text-3xl font-bold text-white mb-6">Elternkomitee</h2>
+<app-band tone="light" compact>
+  <div class="max-w-3xl space-y-2 leading-relaxed">
+    <p>Das Elternkomitee unterstützt den Vereinsbetrieb. Dazu gehören die Finanzen, das Pfadiheim, Kontakte zu Behörden und die Hauptversammlung. Die Aktivitäten und Lager organisiert das Leiterteam.</p>
+    <p>Hast du eine Frage ans Komitee? <a class="link" routerLink="/kontakt">Kontakt aufnehmen</a></p>
+  </div>
+</app-band>
+
+<app-band>
+  <h2 class="text-3xl md:text-4xl font-bold">Mitglieder</h2>
+  <p class="mt-2 mb-6">Tippe auf eine Karte für die Zuständigkeit und die Kontaktangaben.</p>
   <app-load-status [sources]="[people]" [empty]="!people().length" />
   <div class="flex flex-wrap gap-4">
     @for (person of people(); track person.id) {
@@ -13,4 +21,4 @@
       />
     }
   </div>
-</div>
+</app-band>

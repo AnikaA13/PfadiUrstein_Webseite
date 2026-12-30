@@ -1,6 +1,7 @@
 import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
+import { BandComponent } from '../../../shared/ui/band/band.component';
 import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
 import { WordpressApiService, publicApi } from '../../../shared/data/wordpress-api.service';
 import { Product } from '../../../shared/models/wp-types';
@@ -12,7 +13,7 @@ const blank = () => ({ name: '', email: '', phone: '', address: '', notes: '' })
 @Component({
   selector: 'app-shop-list',
 
-  imports: [HeaderComponent, FormsModule, LoadStatusComponent],
+  imports: [HeaderComponent, BandComponent, FormsModule, LoadStatusComponent],
   styleUrl: './shop-list.component.css',
   templateUrl: './shop-list.component.html',
 })

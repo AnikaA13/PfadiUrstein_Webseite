@@ -1,16 +1,17 @@
 <app-header image="hero-gruppe-urstein" position="50% 70%">Shop</app-header>
 
-<div class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-6 md:my-10 flex flex-col lg:flex-row gap-6">
+<app-band>
+<div class="flex flex-col lg:flex-row gap-8">
 
   <!-- Product Grid -->
   <div class="flex-1">
-    <h2 class="text-2xl md:text-3xl font-bold text-white mb-6">Unsere Produkte</h2>
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">Unsere Produkte</h2>
     <app-load-status [sources]="[products]" [empty]="!products().length" />
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
 
       @for (product of products(); track product.id) {
-        <div class="bg-(--secondary) rounded-xl overflow-hidden shadow-md flex flex-col">
-          @if (product.imageUrl) { <img [src]="product.imageUrl" [alt]="product.name" class="w-full h-48 object-cover" /> } @else { <div class="h-48 bg-white/20" aria-hidden="true"></div> }
+        <div class="bg-white text-gray-900 rounded-xl overflow-hidden shadow-md flex flex-col">
+          @if (product.imageUrl) { <img [src]="product.imageUrl" [alt]="product.name" class="w-full h-48 object-cover" /> } @else { <div class="h-48 bg-(--secondary)/40" aria-hidden="true"></div> }
 
           <div class="p-4 flex flex-col gap-3 flex-1">
             <h3 class="text-lg font-semibold">{{ product.name }}</h3>
@@ -52,8 +53,8 @@
 
   <!-- Cart Sidebar -->
   <div class="lg:w-80 shrink-0">
-    <div class="bg-(--secondary) rounded-xl p-5 shadow-md sticky top-16">
-      <h2 class="text-2xl font-bold text-gray-900 mb-4">
+    <div class="bg-white text-gray-900 rounded-xl p-5 shadow-md sticky top-16">
+      <h2 class="font-sans text-xl font-bold mb-4">
         Warenkorb
         @if (cartCount() > 0) {
           <span class="ml-2 font-sans bg-(--background1) text-white text-sm rounded-full px-2 py-0.5 align-middle">{{ cartCount() }}</span>
@@ -83,7 +84,7 @@
           }
         </div>
 
-        <hr class="border-gray-400 mb-3" />
+        <hr class="border-black/15 mb-3" />
         <div class="flex justify-between font-bold text-lg mb-4">
           <span>Total</span>
           <span>{{ money(total()) }}</span>
@@ -103,10 +104,11 @@
 
 <!-- Order Success Banner -->
 @if (receipt(); as order) {
-  <div role="status" class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto mb-6 bg-green-100 border border-green-400 text-green-800 rounded-xl p-4 text-center font-semibold">
+  <div role="status" class="mt-8 bg-green-100 border border-green-400 text-green-800 rounded-xl p-4 text-center font-semibold">
     Bestellung #{{ order.id }} über {{ money(order.cents) }} ist eingegangen! Wir melden uns per E-Mail.
   </div>
 }
+</app-band>
 
 <!-- Checkout Modal -->
 <dialog #checkout aria-labelledby="checkout-title" (cancel)="pending() && $event.preventDefault()" class="m-auto bg-transparent p-4 w-full max-w-lg backdrop:bg-black/50">
@@ -134,38 +136,38 @@
 
       <form #orderForm="ngForm" (ngSubmit)="submit()" class="flex flex-col gap-4">
       <div class="flex flex-col gap-3">
-        <label class="flex flex-col gap-1 text-sm font-medium">
+        <label class="field-label">
           Name *
           <input required maxlength="160" type="text" name="name" [(ngModel)]="customer.name" [disabled]="pending()"
-            class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1)"
+            class="field"
             placeholder="Vor- und Nachname" />
         </label>
 
-        <label class="flex flex-col gap-1 text-sm font-medium">
+        <label class="field-label">
           E-Mail *
           <input required email maxlength="254" type="email" name="email" [(ngModel)]="customer.email" [disabled]="pending()"
-            class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1)"
+            class="field"
             placeholder="deine@email.ch" />
         </label>
 
-        <label class="flex flex-col gap-1 text-sm font-medium">
+        <label class="field-label">
           Telefon *
           <input required type="tel" name="phone" [(ngModel)]="customer.phone" [disabled]="pending()"
-            class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1)"
+            class="field"
             placeholder="+41 79 123 45 67" />
         </label>
 
-        <label class="flex flex-col gap-1 text-sm font-medium">
+        <label class="field-label">
           Adresse <span class="text-gray-400 font-normal">(optional)</span>
           <input type="text" name="address" [(ngModel)]="customer.address" [disabled]="pending()"
-            class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1)"
+            class="field"
             placeholder="Strasse, PLZ Ort" />
         </label>
 
-        <label class="flex flex-col gap-1 text-sm font-medium">
+        <label class="field-label">
           Bemerkungen
           <textarea name="notes" [(ngModel)]="customer.notes" [disabled]="pending()"
-            class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-(--background1) resize-none"
+            class="field resize-none"
             rows="3" placeholder="Weitere Wünsche oder Fragen..."></textarea>
         </label>
       </div>

@@ -28,8 +28,9 @@ export const appRoutes: Routes = [
   {path:'shop',component:ShopListComponent,title:'Pfadi-Shop'},
   {path:'kontakt',component:KontaktListComponent,title:'Kontakt'},
   {path:'elternkomitee',component:ElternkomiteListComponent,title:'Elternkomitee'},
+  {path:'abteilungskomitee', redirectTo:'elternkomitee', pathMatch:'full'},
   {path:'schnuppern',component:SchnuppernListComponent,title:'Schnuppern'},
-  ...Object.entries({apv:'Alt-Pfader-Verein',abteilungskomitee:'Abteilungskomitee',pfadiheim:'Pfadiheim',
+  ...Object.entries({apv:'Alt-Pfader-Verein',pfadiheim:'Pfadiheim',
     kalender:'Jahreskalender',jubilaeum:'100 Jahre Pfadi Urstein',impressum:'Impressum und Datenschutz',offline:'Offline'})
     .map(([path,label]) => ({path,title:label,data:{label},component:InformationComponent})),
   ...Object.entries({wiki:'Pfadi ABC',bilder:'Bilder','bilder/gallery/:slug':'Galerie',suche:'Suche'})

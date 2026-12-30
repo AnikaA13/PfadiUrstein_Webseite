@@ -11,6 +11,8 @@ export class HeaderComponent {
   readonly image = input('header-zelte');
   /** CSS object-position to keep the subject in view */
   readonly position = input('50% 55%');
+  /** Optional sentence or two shown on the photo, directly under the title */
+  readonly lead = input('');
 
   readonly src = computed(() => `assets/Pictures/${this.image()}-1280.jpg`);
   readonly srcset = computed(() =>

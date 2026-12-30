@@ -12,9 +12,9 @@ interface Collection {
   selector: 'app-load-status',
   host: { '[hidden]': '!failed() && !loading() && !empty()', class: 'block' },
   template: `
-    <div role="status" aria-live="polite" class="p-4 md:p-6">
+    <div role="status" aria-live="polite" class="py-4">
       @if (failed()) {
-        <div class="bg-white/70 rounded-xl border-l-4 border-(--background1) p-5 md:p-6 max-w-xl">
+        <div class="bg-white/80 text-gray-900 rounded-xl border-l-4 border-(--urstein-red-dark) p-5 md:p-6 max-w-xl">
           <p class="font-serif text-xl font-bold text-gray-900">Das hat gerade nicht geklappt</p>
           <p class="text-gray-700 mt-1">Die Inhalte konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es nochmals.</p>
           <button type="button" (click)="retry()"

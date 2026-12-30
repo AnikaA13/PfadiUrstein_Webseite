@@ -1,10 +1,18 @@
 <app-header image="hero-leiterteam" position="50% 35%">Leiterteam</app-header>
-<app-load-status class="block max-w-6xl mx-3 sm:mx-6 lg:mx-auto text-white" [sources]="[personen]" [empty]="!personen().length" />
+<app-band tone="light" compact>
+  <div class="max-w-3xl space-y-2 leading-relaxed">
+    <p>Das Leiterteam organisiert die Aktivitäten am Samstagnachmittag und die Lager. Alle Leiterinnen und Leiter engagieren sich ehrenamtlich und besuchen die Kurse von Jugend und Sport (J+S).</p>
+    <p>Tippe auf eine Karte, um mehr über eine Person zu erfahren.</p>
+  </div>
+</app-band>
+
+<app-band>
+<app-load-status [sources]="[personen]" [empty]="!personen().length" />
 
 <!-- Abteilungsleitung -->
 @if (abteilungsleitung().length > 0) {
-  <section class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-8">
-    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Abteilungsleitung</h2>
+  <section class="mb-12 last:mb-0">
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">Abteilungsleitung</h2>
     <div class="flex flex-wrap gap-4">
       @for (person of abteilungsleitung(); track person.id) {
         <app-leiter-profil
@@ -20,8 +28,8 @@
 
 <!-- Stufen -->
 @for (stufe of stufen(); track stufe.name) {
-  <section class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-8">
-    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">{{ stufe.name }}</h2>
+  <section class="mb-12 last:mb-0">
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">{{ stufe.name }}</h2>
     <div class="flex flex-wrap gap-4">
       @for (person of stufe.leiter; track person.id) {
         <app-leiter-profil
@@ -34,3 +42,4 @@
     </div>
   </section>
 }
+</app-band>

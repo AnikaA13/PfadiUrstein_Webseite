@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
+import { BandComponent } from '../../../shared/ui/band/band.component';
 import { LeiterProfilComponent } from '../../shared/leiter-profil/leiter-profil.component';
 import { WpLeiter } from '../../../shared/models/wp-types';
 import { WordpressApiService } from '../../../shared/data/wordpress-api.service';
@@ -15,7 +16,7 @@ function sortStufenleiterFirst(a: WpLeiter, b: WpLeiter): number {
 
 @Component({
   selector: 'app-ueber-uns-leiterteam',
-  imports: [HeaderComponent, LeiterProfilComponent, LoadStatusComponent],
+  imports: [HeaderComponent, BandComponent, LeiterProfilComponent, LoadStatusComponent],
   templateUrl: './ueber-uns-leiterteam.component.html',
   styleUrl: './ueber-uns-leiterteam.component.css',
 })

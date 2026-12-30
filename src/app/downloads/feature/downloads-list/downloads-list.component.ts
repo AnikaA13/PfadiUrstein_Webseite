@@ -1,4 +1,4 @@
-import { PageCardComponent } from '../../../shared/ui/page-card/page-card.component';
+import { BandComponent } from '../../../shared/ui/band/band.component';
 import { SwissDatePipe } from '../../../shared/ui/swiss-date.pipe';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -8,7 +8,7 @@ import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
 
 @Component({
   selector: 'app-downloads-list',
-  imports: [PageCardComponent, SwissDatePipe, HeaderComponent, LoadStatusComponent], templateUrl: './downloads-list.component.html'})
+  imports: [BandComponent, SwissDatePipe, HeaderComponent, LoadStatusComponent], templateUrl: './downloads-list.component.html'})
 export class DownloadsListComponent {
   readonly downloads = inject(WordpressApiService).downloads;
   readonly documents = computed(() => this.downloads().filter(d => d.download_url));

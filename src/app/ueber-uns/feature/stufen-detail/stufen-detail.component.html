@@ -1,63 +1,61 @@
 @if (stufe(); as s) {
   <app-header image="header-stufen">{{ s.name }}</app-header>
 
-  <div class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-6 md:my-10 flex flex-col gap-10">
-
-    <!-- Hero row: description + carousel -->
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
-      <div class="flex-1 flex flex-col gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-4 h-4 rounded-full shrink-0 ring-2 ring-white/70" aria-hidden="true" [style.background-color]="s.color"></div>
-          <div>
-            <p class="text-xl font-semibold text-white">{{ s.ageRange }}</p>
-          </div>
+  <!-- Intro: text, the two next steps and photos -->
+  <app-band>
+    <div class="grid lg:grid-cols-[1fr_24rem] gap-8 lg:gap-14 items-center">
+      <div class="flex flex-col gap-5">
+        <p class="flex items-center gap-3 text-xl font-semibold">
+          <span class="w-4 h-4 rounded-full shrink-0 ring-2 ring-white" aria-hidden="true" [style.background-color]="s.color"></span>
+          {{ s.ageRange }}
+        </p>
+        <p class="text-lg leading-relaxed">{{ s.description }}</p>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a routerLink="/kontakt" [queryParams]="{thema: 'schnuppern', stufe: s.id}" class="bg-white text-(--urstein-red-ink) rounded-lg px-5 py-2.5 font-semibold hover:bg-white/85 transition-colors">Schnupperbesuch anfragen</a>
+          <a routerLink="/aktivitaeten" class="border-2 border-white text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-white/15 transition-colors">Nächste Aktivitäten</a>
         </div>
-        <p class="text-white text-lg leading-relaxed">{{ s.description }}</p>
       </div>
-
-      <div class="w-full lg:w-96 shrink-0">
-        <app-stufen-carousel [images]="s.imageUrls" />
-      </div>
+      <app-stufen-carousel [images]="s.imageUrls" />
     </div>
+  </app-band>
 
-    <!-- Activities -->
-    <div>
-      <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Typische Aktivitäten</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        @for (activity of s.activities; track activity.name) {
-          <div class="bg-(--secondary) border-t-4 rounded-xl p-4 flex flex-col gap-2 shadow" [style.border-color]="s.color">
-            <h3 class="font-bold text-gray-900">{{ activity.name }}</h3>
-            <p class="text-sm text-gray-700">{{ activity.description }}</p>
-          </div>
-        }
-      </div>
-    </div>
-
-    <div class="flex flex-wrap gap-x-6 gap-y-2 text-white font-semibold [&_a]:underline">
-      @for (group of groups(); track group.id) {
-        <a routerLink="/aktivitaeten">{{ group.title }} · Aktivitäten</a>
-        @if (group.album) { <a routerLink="/bilder" [queryParams]="{gruppe:group.id}">Fotos von {{ group.title }}</a> }
+  <app-band tone="light">
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">Typische Aktivitäten</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      @for (activity of s.activities; track activity.name) {
+        <div class="bg-white text-gray-900 border-t-4 rounded-xl shadow-md p-5 flex flex-col gap-2" [style.border-color]="s.color">
+          <h3 class="font-bold">{{ activity.name }}</h3>
+          <p class="text-sm text-gray-700">{{ activity.description }}</p>
+        </div>
       }
     </div>
-    <app-load-status [sources]="[wp.groups,wp.leiterteam]" />
-    <!-- Leiter -->
-    @if (leiter().length > 0) {
-      <div>
-        <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Unser Leiterteam</h2>
-        <div class="flex flex-wrap gap-4">
-          @for (person of leiter(); track person.id) {
-            <app-leiter-profil
-              [person]="person"
-              [cardId]="'detail-' + person.id"
-              [flipped]="flippedCard() === 'detail-' + person.id"
-              (cardClick)="onCardClick($event)"
-            />
-          }
-        </div>
+  </app-band>
+
+  <!-- Leaders and group links come from WordPress -->
+  <app-band>
+    <h2 class="text-3xl md:text-4xl font-bold mb-6">Unser Leiterteam</h2>
+    <app-load-status [sources]="[wp.groups,wp.leiterteam]" [empty]="!leiter().length" emptyText="Für diese Stufe sind noch keine Leitenden eingetragen." />
+    <div class="flex flex-wrap gap-4">
+      @for (person of leiter(); track person.id) {
+        <app-leiter-profil
+          [person]="person"
+          [cardId]="'detail-' + person.id"
+          [flipped]="flippedCard() === 'detail-' + person.id"
+          (cardClick)="onCardClick($event)"
+        />
+      }
+    </div>
+    @if (groups().length) {
+      <div class="flex flex-wrap gap-x-8 gap-y-2 mt-8">
+        @for (group of groups(); track group.id) {
+          @if (group.album) { <a class="link-more link-light" routerLink="/bilder" [queryParams]="{gruppe:group.id}">Fotos {{ groups().length > 1 ? 'von ' + group.title : 'der ' + s.name }}</a> }
+        }
+        <a class="link-more link-light" routerLink="/leiterteam">Ganzes Leiterteam ansehen</a>
       </div>
     }
-
-  </div>
+  </app-band>
 } @else {
-  <div class="p-10 text-white text-center space-y-3"><p class="text-xl">Stufe nicht gefunden.</p><a class="underline" routerLink="/stufen">Alle Stufen ansehen</a></div>
+  <app-band>
+    <div class="text-center space-y-3"><p class="text-xl">Stufe nicht gefunden.</p><a class="link-more link-light" routerLink="/stufen">Alle Stufen ansehen</a></div>
+  </app-band>
 }

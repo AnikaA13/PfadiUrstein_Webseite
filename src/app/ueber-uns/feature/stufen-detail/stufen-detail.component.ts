@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
+import { BandComponent } from '../../../shared/ui/band/band.component';
 import { LeiterProfilComponent } from '../../shared/leiter-profil/leiter-profil.component';
 import { StufenCarouselComponent } from '../../shared/stufen-carousel/stufen-carousel.component';
 import { StufenService, STUFE_GROUP_IDS } from '../../data/stufen.service';
@@ -11,7 +12,7 @@ import { LoadStatusComponent } from '../../../shared/ui/load-status.component';
 @Component({
   selector: 'app-stufen-detail',
 
-  imports: [HeaderComponent, LeiterProfilComponent, StufenCarouselComponent, LoadStatusComponent, RouterLink],
+  imports: [HeaderComponent, BandComponent, LeiterProfilComponent, StufenCarouselComponent, LoadStatusComponent, RouterLink],
   templateUrl: './stufen-detail.component.html',
 })
 export class StufenDetailComponent {

@@ -1,9 +1,0 @@
-@reference "../../../../styles.css";
-
-:host {
-  @apply block min-w-0;
-}
-
-.bg {
-  @apply bg-(--secondary);
-}

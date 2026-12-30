@@ -1,4 +1,4 @@
-import { PageCardComponent } from '../../../shared/ui/page-card/page-card.component';
+import { BandComponent } from '../../../shared/ui/band/band.component';
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -8,7 +8,7 @@ import { StufenService } from '../../../ueber-uns/data/stufen.service';
 
 @Component({
   selector: 'app-kontakt-list',
-  imports:[PageCardComponent, HeaderComponent, FormsModule, RouterLink], templateUrl:'./kontakt-list.component.html'})
+  imports:[BandComponent, HeaderComponent, FormsModule, RouterLink], templateUrl:'./kontakt-list.component.html'})
 export class KontaktListComponent implements OnInit {
   private readonly wp = inject(WordpressApiService);
   private readonly stufenService = inject(StufenService);

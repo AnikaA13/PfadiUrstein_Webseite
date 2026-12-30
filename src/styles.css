@@ -13,6 +13,13 @@
   --surface: #fbf7f6;
   /* Red for text and outlines on the beige cards (5.3:1 on --secondary) */
   --urstein-red-ink: #5e2b2d;
+  /* One muted colour per Stufe, same on every page. Only for small accents (card edge, dot). White text on them: 5.4:1 or better */
+  --stufe-biber: #9a5b2e;
+  --stufe-woelfe: #4f7340;
+  --stufe-pfader: #3f6f8f;
+  --stufe-pio: #7a4b86;
+  /* Outline of form fields (3.7:1 on white) */
+  --field-border: #9a7f79;
 }
 
 html,
@@ -29,10 +36,111 @@ html {
   @apply scroll-pt-16;
 }
 
+/* The routed page is a column, so its last band can grow down to the footer */
+router-outlet + * {
+  @apply flex grow flex-col;
+}
+
 /* Page and section titles share the serif, card titles (h3) stay sans */
 @layer base {
   h1,
   h2 {
     @apply font-serif;
+  }
+}
+
+/* Form fields: white, clear outline, red focus glow. Use class="field" on input, select and textarea,
+   "field-label" on the label and "choice" on a label that wraps a radio button */
+@layer components {
+  /* Links. In running text: `link`. Standing alone as "more": `link-more`. On a red band add `link-light`. */
+  .link, .prose-page a:not([class]) { @apply font-semibold text-(--urstein-red-ink) underline decoration-2 underline-offset-4 decoration-(--urstein-red-ink)/25 transition-colors; }
+  .link:hover, .prose-page a:not([class]):hover { @apply decoration-(--urstein-red-ink); }
+  .link-more { @apply inline-flex items-center gap-1.5 font-semibold text-(--urstein-red-ink) no-underline; }
+  .link-more::after { @apply content-['→'] transition-transform motion-reduce:transition-none; }
+  .link-more:hover::after, a:hover > .link-more::after { @apply translate-x-1; }
+  .link-light { @apply text-white decoration-white/40; }
+  .link-light:hover { @apply decoration-white; }
+
+  /* Running text, also for text that comes from WordPress */
+  .prose-page { @apply space-y-4 leading-relaxed max-w-3xl; }
+  .prose-page h2 { @apply text-2xl md:text-3xl font-bold pt-4; }
+  .prose-page h3 { @apply font-sans text-xl font-bold pt-2; }
+  .prose-page > h2:first-child { @apply pt-0; }
+  .prose-page ul { @apply list-disc pl-6 space-y-1; }
+  .prose-page ol { @apply list-decimal pl-6 space-y-1; }
+  .prose-page img { @apply rounded-xl; }
+  .lead { @apply text-lg md:text-xl leading-relaxed; }
+  /* Small heading above a fact or a side column entry */
+  .side-label { @apply text-sm font-bold uppercase tracking-wide text-(--urstein-red-ink); }
+
+  .field-label {
+    @apply flex flex-col gap-1.5 text-sm font-semibold text-gray-900;
+  }
+
+  .field {
+    @apply block w-full rounded-lg border-2 border-(--field-border) bg-white px-3.5 py-2.5 text-base font-normal text-gray-900 placeholder:text-gray-500 transition-colors;
+  }
+
+  .field:hover {
+    @apply border-(--urstein-red-ink);
+  }
+
+  .field:focus {
+    @apply outline-none border-(--urstein-red-dark) [box-shadow:0_0_0_4px_rgba(127,63,65,0.25)];
+  }
+
+  /* Angular marks a field once it was left with a wrong or missing value */
+  .field.ng-invalid.ng-touched {
+    @apply border-red-700 bg-red-50;
+  }
+
+  textarea.field { @apply resize-y min-h-24; }
+  /* Slim, rounded scrollbar that stays inside the rounded corners (Chrome, Edge, Safari) */
+  textarea.field::-webkit-scrollbar { @apply w-3; }
+  textarea.field::-webkit-scrollbar-track { @apply my-2 bg-transparent; }
+  textarea.field::-webkit-scrollbar-thumb { @apply rounded-full bg-(--field-border) border-[3px] border-solid border-transparent bg-clip-padding; }
+  textarea.field::-webkit-scrollbar-thumb:hover { @apply bg-(--urstein-red-ink); }
+  textarea.field::-webkit-scrollbar-corner, textarea.field::-webkit-resizer { @apply bg-transparent; }
+  /* Firefox */
+  @supports not selector(::-webkit-scrollbar) {
+    textarea.field { @apply [scrollbar-width:thin] [scrollbar-color:var(--field-border)_transparent]; }
+  }
+  /* Select: own arrow and own list of options. Browsers that cannot do this yet (Firefox, older
+     Safari) keep the system list; the closed field looks the same everywhere */
+  @supports (appearance: base-select) {
+    select.field, select.field::picker(select) { @apply [appearance:base-select]; }
+    select.field { @apply flex items-center justify-between gap-3 cursor-pointer; }
+    select.field::picker-icon { @apply text-(--urstein-red-ink) transition-transform duration-200 motion-reduce:transition-none; }
+    select.field:open { @apply border-(--urstein-red-dark) [box-shadow:0_0_0_4px_rgba(127,63,65,0.25)]; }
+    select.field:open::picker-icon { @apply rotate-180; }
+    /* Open below the field, and above only when there is no room below */
+    select.field::picker(select) { @apply [position-try-order:normal] my-2 rounded-lg border-2 border-(--field-border) bg-white p-1.5 [box-shadow:0_12px_32px_rgba(0,0,0,0.2)]; }
+    select.field option { @apply rounded-md px-3 py-2.5 text-gray-900 cursor-pointer; }
+    select.field option:hover, select.field option:focus-visible { @apply bg-[#f6eeec] outline-none; }
+    select.field option:checked { @apply bg-(--background1) font-semibold text-white; }
+    select.field option::checkmark { @apply hidden; }
+  }
+  .field:disabled {
+    @apply opacity-60 cursor-not-allowed;
+  }
+
+  .choice {
+    @apply inline-flex items-center gap-2.5 rounded-lg border-2 border-(--field-border) bg-white px-4 py-2.5 font-semibold text-gray-900 cursor-pointer transition-colors;
+  }
+
+  .choice:hover {
+    @apply border-(--urstein-red-ink);
+  }
+
+  .choice:has(:checked) {
+    @apply border-(--urstein-red-dark) bg-[#f6eeec];
+  }
+
+  .choice:has(:focus-visible) {
+    @apply [box-shadow:0_0_0_4px_rgba(127,63,65,0.25)];
+  }
+
+  .choice input {
+    @apply size-4 accent-(--urstein-red-dark);
   }
 }

@@ -1,18 +1,17 @@
 import { Component, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { WordpressApiService } from '../../shared/data/wordpress-api.service';
-import { PageCardComponent } from '../../shared/ui/page-card/page-card.component';
 import { SwissDatePipe } from '../../shared/ui/swiss-date.pipe';
 
 @Component({
-  selector: 'app-signup', imports: [FormsModule, PageCardComponent, SwissDatePipe],
+  selector: 'app-signup', imports: [FormsModule, SwissDatePipe],
   templateUrl: './signup.component.html',
 })
 export class SignupComponent {
   readonly eventId = input.required<number>();
   readonly eventTitle = input.required<string>();
   readonly start = input.required<string>();
-  readonly choices = input<{id:number; title:string; groupName:string}[]>([]);
+  readonly choices = input<{id:number; title:string}[]>([]);
   readonly groupId = input<number | null>(null);
   readonly groupChange = output<number>();
   readonly pending = signal(false);
@@ -24,7 +23,7 @@ export class SignupComponent {
 
   private commentForLeader() {
     const group = this.choices().find(o => o.id === this.groupId());
-    return [this.nickname.trim() && 'Pfadiname: '+this.nickname.trim(), group && 'Gruppe: '+group.groupName, this.comment.trim()].filter(Boolean).join('\n');
+    return [this.nickname.trim() && 'Pfadiname: '+this.nickname.trim(), group && 'Stufe: '+group.title, this.comment.trim()].filter(Boolean).join('\n');
   }
   submit() {
     if (this.pending() || !this.name.trim()) return;

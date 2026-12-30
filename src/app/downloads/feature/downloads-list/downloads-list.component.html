@@ -1,17 +1,18 @@
 <app-header image="header-downloads">Downloads</app-header>
 
-<div class="max-w-6xl mx-3 sm:mx-6 lg:mx-auto my-6 md:my-10 flex flex-col gap-4 [&_section]:mx-0! [&_section]:my-0!">
-  <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Dokumente</h2>
+<app-band>
+<div class="flex flex-col gap-4">
+  <h2 class="text-3xl md:text-4xl font-bold mb-2">Dokumente</h2>
 
   <app-load-status [sources]="[downloads]" [empty]="!documents().length" />
   @for (doc of documents(); track doc.id) {
-    <app-page-card>
+    <div class="bg-white text-gray-900 rounded-xl shadow-md overflow-hidden">
       <div class="w-full flex flex-col">
 
         <!-- Row -->
         <div class="flex flex-wrap sm:flex-nowrap items-center gap-4 p-4">
           <!-- PDF icon -->
-          <div class="shrink-0 w-12 h-12 bg-white/70 rounded-lg flex items-center justify-center text-(--urstein-red-ink) text-xs font-bold tracking-wide select-none">
+          <div class="shrink-0 w-12 h-12 bg-(--secondary)/50 rounded-lg flex items-center justify-center text-(--urstein-red-ink) text-xs font-bold tracking-wide select-none">
             PDF
           </div>
 
@@ -50,14 +51,15 @@
               title="{{ doc.title.rendered }}">
               <p class="text-sm text-gray-500 p-4">
                 Vorschau nicht verfügbar.
-                <a [href]="doc.download_url" class="text-(--urstein-red-ink) underline">PDF direkt öffnen</a>
+                <a [href]="doc.download_url" class="link">PDF direkt öffnen</a>
               </p>
             </iframe>
           </div>
         }
 
       </div>
-    </app-page-card>
+    </div>
   }
 
 </div>
+</app-band>

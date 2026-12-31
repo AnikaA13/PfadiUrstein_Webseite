@@ -13,7 +13,7 @@
 @if (abteilungsleitung().length > 0) {
   <section class="mb-12 last:mb-0">
     <h2 class="text-3xl md:text-4xl font-bold mb-6">Abteilungsleitung</h2>
-    <div class="flex flex-wrap gap-4">
+    <div class="people-grid">
       @for (person of abteilungsleitung(); track person.id) {
         <app-leiter-profil
           [person]="person"
@@ -30,7 +30,7 @@
 @for (stufe of stufen(); track stufe.name) {
   <section class="mb-12 last:mb-0">
     <h2 class="text-3xl md:text-4xl font-bold mb-6">{{ stufe.name }}</h2>
-    <div class="flex flex-wrap gap-4">
+    <div class="people-grid">
       @for (person of stufe.leiter; track person.id) {
         <app-leiter-profil
           [person]="person"

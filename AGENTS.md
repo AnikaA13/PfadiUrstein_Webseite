@@ -50,7 +50,7 @@ This project uses Tailwind CSS v4. Do not write plain CSS declarations.
 ## Text and links
 
 - Running text goes in an element with the class `prose-page` (line width, spacing, headings and
-  lists, also for HTML that comes from WordPress). The first paragraph of a page gets `lead`.
+  lists, also for HTML that comes from WordPress). All paragraphs of a text page have the same size. `lead` (larger) is only for a sentence that stands alone.
 - Never use a bare `underline` for a link. Use the classes from `src/styles.css`: `link` inside a
   sentence, `link-more` for a link that stands alone ("Zum Elternkomitee"), and add `link-light` on
   a red band. The main action of a page is a button, not a link.

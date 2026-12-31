@@ -12,7 +12,9 @@
         <p class="text-lg leading-relaxed">{{ s.description }}</p>
         <div class="flex flex-wrap gap-3 pt-1">
           <a routerLink="/kontakt" [queryParams]="{thema: 'schnuppern', stufe: s.id}" class="bg-white text-(--urstein-red-ink) rounded-lg px-5 py-2.5 font-semibold hover:bg-white/85 transition-colors">Schnupperbesuch anfragen</a>
-          <a routerLink="/aktivitaeten" class="border-2 border-white text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-white/15 transition-colors">Nächste Aktivitäten</a>
+          @if (s.hasEvents) {
+            <a routerLink="/aktivitaeten" class="border-2 border-white text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-white/15 transition-colors">Nächste Aktivitäten</a>
+          }
         </div>
       </div>
       <app-stufen-carousel [images]="s.imageUrls" [logo]="s.logoUrl" [name]="s.name" />
@@ -35,7 +37,7 @@
   <app-band>
     <h2 class="text-3xl md:text-4xl font-bold mb-6">Unser Leiterteam</h2>
     <app-load-status [sources]="[wp.groups,wp.leiterteam]" [empty]="!leiter().length" emptyText="Für diese Stufe sind noch keine Leitenden eingetragen." />
-    <div class="flex flex-wrap gap-4">
+    <div class="people-grid">
       @for (person of leiter(); track person.id) {
         <app-leiter-profil
           [person]="person"

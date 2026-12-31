@@ -11,7 +11,7 @@
   <h2 class="text-3xl md:text-4xl font-bold">Mitglieder</h2>
   <p class="mt-2 mb-6">Tippe auf eine Karte für die Zuständigkeit und die Kontaktangaben.</p>
   <app-load-status [sources]="[people]" [empty]="!people().length" />
-  <div class="flex flex-wrap gap-4">
+  <div class="people-grid">
     @for (person of people(); track person.id) {
       <app-leiter-profil
         [person]="person"

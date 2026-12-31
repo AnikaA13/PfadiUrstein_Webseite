@@ -12,7 +12,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
     @switch (page) {
       @case ('apv') {
         <main class="prose-page">
-          <p class="lead">Im Alt-Pfader-Verein bleiben ehemalige Pfadis mit der Abteilung verbunden. Sie geben Erfahrungen aus ihrer aktiven Zeit weiter und unterstützen die heutigen Leiterinnen und Leiter.</p>
+          <p>Im Alt-Pfader-Verein bleiben ehemalige Pfadis mit der Abteilung verbunden. Sie geben Erfahrungen aus ihrer aktiven Zeit weiter und unterstützen die heutigen Leiterinnen und Leiter.</p>
           <p>Du warst bei der Pfadi Urstein und möchtest wieder Kontakt aufnehmen? Dann melde dich bei der Abteilungsleitung.</p>
           <p><a class="inline-block bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors" routerLink="/kontakt">Abteilungsleitung schreiben</a></p>
         </main>
@@ -21,14 +21,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
       }
       @case ('pfadiheim') {
         <main class="prose-page">
-          <p class="lead">Unser Pfadiheim liegt an der Schwellbrunnerstrasse 26 in Herisau. Hier treffen wir uns für viele Samstagsaktivitäten.</p>
+          <p>Unser Pfadiheim liegt an der Schwellbrunnerstrasse 25 in Herisau. Hier treffen wir uns für viele Samstagsaktivitäten.</p>
           <p>Die Wölfe und Pfadis haben eigene Gruppenräume. Für gemeinsame Anlässe gibt es einen Gemeinschaftsraum und eine Küche.</p>
           <p>Das Heim steht für Pfadianlässe zur Verfügung. Eine Vermietung für private Feiern ist ausgeschlossen.</p>
         </main>
         <aside class="flex flex-col gap-2 lg:border-l lg:border-black/15 lg:pl-10">
           <h2 class="side-label font-sans">Adresse</h2>
-          <p>Schwellbrunnerstrasse 26<br>9100 Herisau</p>
-          <a class="link-more" href="https://map.search.ch/Herisau,Schwellbrunnerstr.26">Auf der Karte ansehen</a>
+          <p>Schwellbrunnerstrasse 25<br>9100 Herisau</p>
+          <a class="link-more" href="https://map.search.ch/Herisau,Schwellbrunnerstr.25" target="_blank" rel="noopener">Auf der Karte ansehen</a>
           <hr class="my-3 border-black/15">
           <h2 class="side-label font-sans">Heimverwaltung</h2>
           <a class="link-more" routerLink="/elternkomitee">Zum Elternkomitee</a>

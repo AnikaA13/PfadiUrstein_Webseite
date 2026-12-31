@@ -1,38 +1,38 @@
 <button type="button" class="flip-card block text-left" [attr.aria-pressed]="flipped()" [attr.aria-label]="(person().pfadiname || person().name || person().funktion) + ' – Profildetails'" (click)="cardClick.emit(cardId())">
   <div class="flip-card-inner" [class.flipped]="flipped()">
 
-    <!-- Front -->
+    <!-- Front: the photo takes the space the text leaves -->
     <div [attr.aria-hidden]="flipped()" class="flip-card-front bg-white text-gray-900 shadow-md flex flex-col items-center p-3 gap-2">
       @if (person().imageUrl) {
       <img
         [src]="person().imageUrl"
         [alt]="person().name"
-        class="w-full h-44 object-cover rounded"
+        class="w-full flex-1 min-h-0 object-cover rounded"
       />
-      } @else { <span class="w-full h-44 rounded bg-(--secondary)/40 flex items-center justify-center" aria-hidden="true"><img src="assets/Pictures/logo-nav.png" alt="" class="h-16 w-auto opacity-70"></span> }
+      } @else { <span class="w-full flex-1 min-h-0 rounded bg-(--secondary)/40 flex items-center justify-center" aria-hidden="true"><img src="assets/Pictures/logo-nav.png" alt="" class="h-16 w-auto opacity-70"></span> }
       @if (isStufenleiter()) {
         <span class="bg-(--background1) text-white text-xs px-2 py-0.5 rounded-full font-semibold">
           Stufenleiter
         </span>
       }
-      <p class="font-semibold text-center text-sm leading-tight">{{ person().name || person().pfadiname || person().funktion }}</p>
-      @if (person().name && person().pfadiname) { <p class="text-xs text-gray-700 italic">v/o {{ person().pfadiname }}</p> }
+      <p class="font-semibold text-center text-sm sm:text-base leading-tight">{{ person().name || person().pfadiname || person().funktion }}</p>
+      @if (person().name && person().pfadiname) { <p class="text-xs sm:text-sm text-gray-700 italic">v/o {{ person().pfadiname }}</p> }
     </div>
 
-    <!-- Back -->
-    <div [attr.aria-hidden]="!flipped()" class="flip-card-back shadow-md flex flex-col justify-center gap-2 p-4">
-      <p class="font-bold text-sm">{{ person().funktion }}</p>
+    <!-- Back: every fact as "Label: value" -->
+    <div [attr.aria-hidden]="!flipped()" class="flip-card-back shadow-md flex flex-col justify-center gap-2 p-3 sm:p-4 text-xs sm:text-sm">
+      <p class="font-bold text-sm sm:text-base">{{ person().funktion }}</p>
       <hr class="border-black/15" />
-      @if (person().beruf) { <p class="text-xs"><span class="font-semibold">Beruf:</span> {{ person().beruf }}</p> }
-      @if (person().seitPfadi) { <p class="text-xs"><span class="font-semibold">In der Pfadi seit</span> {{ person().seitPfadi }}</p> }
-      @if (person().seitLeiter) { <p class="text-xs"><span class="font-semibold">Leitend seit</span> {{ person().seitLeiter }}</p> }
-
-        @if (person().email) {
-          <p class="text-xs break-all"><span class="font-semibold">E-Mail:</span> {{ person().email }}</p>
-        }
-        @if (person().telefon) {
-          <p class="text-xs"><span class="font-semibold">Telefon:</span> {{ person().telefon }}</p>
-        }
+      @if (person().beruf) { <p><span class="font-semibold">Beruf:</span> {{ person().beruf }}</p> }
+      @if (person().seitPfadi) { <p><span class="font-semibold">In der Pfadi seit:</span> {{ person().seitPfadi }}</p> }
+      @if (person().seitLeiter) { <p><span class="font-semibold">Leitend seit:</span> {{ person().seitLeiter }}</p> }
+      @if (person().email) {
+        <!-- The address gets a line of its own and a slightly smaller size, so it stays in one piece -->
+        <p><span class="font-semibold block">E-Mail:</span><span class="block text-[0.6875rem] sm:text-xs tracking-tight wrap-anywhere">{{ email()[0] }}<wbr>{{ email()[1] }}</span></p>
+      }
+      @if (person().telefon) {
+        <p><span class="font-semibold">Telefon:</span>&ngsp;<span class="whitespace-nowrap">{{ person().telefon }}</span></p>
+      }
     </div>
 
   </div>

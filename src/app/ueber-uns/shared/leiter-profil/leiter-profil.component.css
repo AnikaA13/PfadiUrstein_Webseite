@@ -1,7 +1,7 @@
 @reference "../../../../styles.css";
 
 .flip-card {
-  @apply w-45 h-70 perspective-[1000px] cursor-pointer;
+  @apply w-full aspect-[5/8] perspective-[1000px] cursor-pointer;
 }
 
 .flip-card-inner {

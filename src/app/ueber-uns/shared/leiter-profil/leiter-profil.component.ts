@@ -8,6 +8,7 @@ import { WpLeiter } from '../../../shared/models/wp-types';
   templateUrl: './leiter-profil.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './leiter-profil.component.css',
+  host: { class: 'block' },
 })
 export class LeiterProfilComponent {
   person = input.required<WpLeiter>();
@@ -18,5 +19,12 @@ export class LeiterProfilComponent {
   isStufenleiter = computed(() =>
     this.person().funktion.toLowerCase().startsWith('stufenleit')
   );
+
+  /** Name and domain of the address: if it is too long for one line, it breaks at the @ and nowhere else */
+  email = computed(() => {
+    const address = this.person().email;
+    const at = address.lastIndexOf('@');
+    return at > 0 ? [address.slice(0, at), address.slice(at)] : [address, ''];
+  });
 
 }

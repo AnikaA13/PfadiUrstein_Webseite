@@ -70,6 +70,8 @@ router-outlet + * {
   .prose-page ol { @apply list-decimal pl-6 space-y-1; }
   .prose-page img { @apply rounded-xl; }
   .lead { @apply text-lg md:text-xl leading-relaxed; }
+  /* Cards of people (Leiterteam, Elternkomitee): two per row on a phone, up to five on a wide screen */
+  .people-grid { @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4; }
   /* Small heading above a fact or a side column entry */
   .side-label { @apply text-sm font-bold uppercase tracking-wide text-(--urstein-red-ink); }
 

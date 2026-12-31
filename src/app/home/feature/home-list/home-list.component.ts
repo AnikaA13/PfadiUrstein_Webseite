@@ -23,7 +23,7 @@ export class HomeListComponent {
 
   /** Homepage slider: one photo, one theme, one button per slide */
   readonly slides: Slide[] = [
-    { image: 'hero-gruppe-urstein', position: '55% 72%', alt: 'Gruppenfoto der Pfadi Urstein vor einem Lagerhaus mit Urstein-Fahne',
+    { image: 'hero-gruppe-urstein', position: '55% 45%', alt: 'Gruppenfoto der Pfadi Urstein vor einem Lagerhaus mit Urstein-Fahne',
       title: 'Schnuppern', text: 'Komm an einem Samstagnachmittag vorbei und probier die Pfadi aus.',
       button: 'Schnupperbesuch anfragen', path: '/schnuppern' },
     { image: 'hero-gruppenfoto', position: '50% 40%', alt: 'Biber, Wölfe, Pfadis und Leitende beim gemeinsamen Gruppenfoto',

@@ -44,7 +44,7 @@ interface Detail extends WpPostBase {
             <div class="flex-1 basis-52 bg-white text-gray-900 rounded-xl shadow-md px-5 py-4">
               <dt class="side-label">{{ fact.label }}</dt>
               <dd class="mt-1 text-lg font-semibold">{{ fact.value }}</dd>
-              @if (fact.mapUrl) { <dd class="mt-1"><a class="link-more text-sm" [href]="fact.mapUrl">Karte öffnen</a></dd> }
+              @if (fact.mapUrl) { <dd class="mt-1"><a class="link-more text-sm" [href]="fact.mapUrl" target="_blank" rel="noopener">Karte öffnen</a></dd> }
             </div>
           }
         </dl>

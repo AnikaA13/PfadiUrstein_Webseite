@@ -1,6 +1,12 @@
 <app-header image="hero-gruppe-urstein" position="50% 70%">Shop</app-header>
 
 <app-band>
+<!-- Order confirmation: at the top, so it is in view on a phone too -->
+@if (receipt(); as order) {
+  <div #confirmation role="status" class="mb-8 scroll-mt-20 bg-green-100 border border-green-400 text-green-800 rounded-xl p-4 text-center font-semibold">
+    Bestellung #{{ order.id }} über {{ money(order.cents) }} ist eingegangen! Wir melden uns per E-Mail.
+  </div>
+}
 <div class="flex flex-col lg:flex-row gap-8">
 
   <!-- Product Grid -->
@@ -51,8 +57,8 @@
     </div>
   </div>
 
-  <!-- Cart Sidebar -->
-  <div class="lg:w-80 shrink-0">
+  <!-- Cart beside the products on wide screens. On phones it opens from the bar at the bottom -->
+  <div class="hidden lg:block lg:w-80 shrink-0">
     <div class="bg-white text-gray-900 rounded-xl p-5 shadow-md sticky top-16">
       <h2 class="font-sans text-xl font-bold mb-4">
         Warenkorb
@@ -60,55 +66,75 @@
           <span class="ml-2 font-sans bg-(--background1) text-white text-sm rounded-full px-2 py-0.5 align-middle">{{ cartCount() }}</span>
         }
       </h2>
-
-      @if (cart().length === 0) {
-        <p class="text-sm text-gray-700">Noch nichts im Warenkorb.</p>
-      } @else {
-        <div class="flex flex-col gap-3 mb-4">
-          @for (item of cart(); track item) {
-            <div class="flex items-center justify-between gap-2 text-sm">
-              <div class="flex-1 min-w-0">
-                <p class="font-medium truncate">{{ item.product.name }}</p>
-                @if (item.size) {
-                  <p class="text-xs text-gray-700">Grösse: {{ item.size }}</p>
-                }
-              </div>
-              <div class="flex items-center gap-1">
-                <button aria-label="Anzahl verringern" (click)="change(item, -1)" class="w-6 h-6 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">−</button>
-                <span class="w-5 text-center">{{ item.quantity }}</span>
-                <button aria-label="Anzahl erhöhen" [disabled]="item.quantity >= 99" (click)="change(item, 1)" class="w-6 h-6 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">+</button>
-              </div>
-              <p class="w-16 text-right font-medium">{{ money(item.product.cents * item.quantity) }}</p>
-              <button aria-label="Artikel entfernen" (click)="change(item, -item.quantity)" class="text-red-600 hover:text-red-800 text-lg leading-none">×</button>
-            </div>
-          }
-        </div>
-
-        <hr class="border-black/15 mb-3" />
-        <div class="flex justify-between font-bold text-lg mb-4">
-          <span>Total</span>
-          <span>{{ money(total()) }}</span>
-        </div>
-
-        <button
-          (click)="checkout.showModal()"
-          class="w-full bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors"
-        >
-          Zur Bestellung
-        </button>
-      }
+      <ng-container [ngTemplateOutlet]="cartBody" />
     </div>
   </div>
 
 </div>
 
-<!-- Order Success Banner -->
-@if (receipt(); as order) {
-  <div role="status" class="mt-8 bg-green-100 border border-green-400 text-green-800 rounded-xl p-4 text-center font-semibold">
-    Bestellung #{{ order.id }} über {{ money(order.cents) }} ist eingegangen! Wir melden uns per E-Mail.
-  </div>
+<!-- Phones: the cart stays in reach at the bottom of the screen while browsing the products -->
+@if (cartCount() > 0) {
+  <button type="button" (click)="cartSheet.showModal()"
+    class="lg:hidden sticky bottom-3 z-30 mt-6 w-full flex items-center gap-3 bg-white text-gray-900 rounded-xl px-4 py-3 text-left [box-shadow:0_6px_24px_rgba(0,0,0,0.45)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
+    <span class="bg-(--background1) text-white text-sm font-bold rounded-full min-w-7 h-7 px-2 flex items-center justify-center" aria-hidden="true">{{ cartCount() }}</span>
+    <span class="flex-1 min-w-0">
+      <span class="block font-bold leading-tight">Warenkorb</span>
+      <span class="block text-sm text-gray-700" role="status">{{ cartCount() }} Artikel · {{ money(total()) }}</span>
+    </span>
+    <span class="bg-(--background1) text-white rounded-lg px-4 py-2 font-semibold">Ansehen</span>
+  </button>
 }
+
 </app-band>
+
+<ng-template #cartBody>
+  @if (cart().length === 0) {
+    <p class="text-sm text-gray-700">Noch nichts im Warenkorb.</p>
+  } @else {
+    <div class="flex flex-col gap-3 mb-4">
+      @for (item of cart(); track item) {
+        <div class="flex items-center justify-between gap-2 text-sm">
+          <div class="flex-1 min-w-0">
+            <p class="font-medium truncate">{{ item.product.name }}</p>
+            @if (item.size) {
+              <p class="text-xs text-gray-700">Grösse: {{ item.size }}</p>
+            }
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" aria-label="Anzahl verringern" (click)="change(item, -1)" class="w-8 h-8 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">−</button>
+            <span class="w-5 text-center">{{ item.quantity }}</span>
+            <button type="button" aria-label="Anzahl erhöhen" [disabled]="item.quantity >= 99" (click)="change(item, 1)" class="w-8 h-8 rounded bg-white border border-gray-300 text-sm font-bold leading-none hover:bg-gray-100">+</button>
+          </div>
+          <p class="w-16 text-right font-medium">{{ money(item.product.cents * item.quantity) }}</p>
+          <button type="button" aria-label="Artikel entfernen" (click)="change(item, -item.quantity)" class="w-8 h-8 text-red-600 hover:text-red-800 text-xl leading-none">×</button>
+        </div>
+      }
+    </div>
+
+    <hr class="border-black/15 mb-3" />
+    <div class="flex justify-between font-bold text-lg mb-4">
+      <span>Total</span>
+      <span>{{ money(total()) }}</span>
+    </div>
+
+    <button type="button"
+      (click)="cartSheet.close(); checkout.showModal()"
+      class="w-full bg-(--background1) text-white rounded-lg px-5 py-2.5 font-semibold hover:bg-(--urstein-red-dark) transition-colors"
+    >
+      Zur Bestellung
+    </button>
+  }
+</ng-template>
+
+<!-- Cart sheet for phones -->
+<dialog #cartSheet aria-labelledby="cart-title" class="mt-auto mb-0 mx-auto w-full max-w-lg bg-white text-gray-900 rounded-t-2xl p-5 pb-8 max-h-[85dvh] overflow-y-auto backdrop:bg-black/50">
+  <div class="flex justify-between items-center mb-4">
+    <h2 id="cart-title" class="font-sans text-xl font-bold">Warenkorb</h2>
+    <button type="button" aria-label="Schliessen" (click)="cartSheet.close()" class="w-9 h-9 text-gray-500 hover:text-black text-2xl leading-none">×</button>
+  </div>
+  <ng-container [ngTemplateOutlet]="cartBody" />
+  <button type="button" (click)="cartSheet.close()" class="mt-3 w-full border-2 border-(--urstein-red-ink) text-(--urstein-red-ink) rounded-lg px-5 py-2 font-semibold hover:bg-(--secondary)/40 transition-colors">Weiter einkaufen</button>
+</dialog>
 
 <!-- Checkout Modal -->
 <dialog #checkout aria-labelledby="checkout-title" (cancel)="pending() && $event.preventDefault()" class="m-auto bg-transparent p-4 w-full max-w-lg backdrop:bg-black/50">

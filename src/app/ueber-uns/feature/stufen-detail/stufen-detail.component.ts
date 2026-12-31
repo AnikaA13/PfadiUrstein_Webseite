@@ -27,6 +27,5 @@ export class StufenDetailComponent {
   readonly stufe = computed(() => this.service.getById(this.params().get('id') ?? ''));
   readonly groupIds = computed(() => (STUFE_GROUP_IDS[this.stufe()?.id ?? ''] ?? [])
     .filter(id => !this.query().has('gruppe') || id === Number(this.query().get('gruppe'))));
-  readonly groups = computed(() => this.wp.groups().filter(g => this.groupIds().includes(g.id)));
   readonly leiter = computed(() => this.wp.leiterteam().filter(p => this.groupIds().includes(p.groupId)));
 }

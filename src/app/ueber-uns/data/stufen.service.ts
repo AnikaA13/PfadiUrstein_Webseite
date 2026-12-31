@@ -13,6 +13,8 @@ export interface StufeData {
   description: string;
   color: string;
   imageUrls: string[];
+  /** Logo of the Stufe from WordPress. Always shown whole, never cropped */
+  logoUrl?: string;
   activities: StufeActivity[];
   leiterStufe: string;
 }
@@ -32,7 +34,7 @@ const STUFEN_STATIC: StufeData[] = [
   {
     id: 'biber',
     name: 'Biberstufe',
-    ageRange: '4–7 Jahre',
+    ageRange: 'Kindergarten',
     leiterStufe: 'Biberstufe',
     color: 'var(--stufe-biber)',
     description:
@@ -52,7 +54,7 @@ const STUFEN_STATIC: StufeData[] = [
   {
     id: 'woelfe',
     name: 'Wolfsstufe',
-    ageRange: '6–11 Jahre',
+    ageRange: '1. Klasse bis 10 Jahre',
     leiterStufe: 'Wolfsstufe',
     color: 'var(--stufe-woelfe)',
     description:
@@ -65,14 +67,14 @@ const STUFEN_STATIC: StufeData[] = [
     activities: [
       { name: 'Geschichten und Abenteuer', description: 'Jeder Samstag hat ein Thema, in das die Wölfe eintauchen und das sie gemeinsam lösen.' },
       { name: 'Spiele draussen', description: 'Geländespiele, Postenläufe und Rätsel im Wald und auf der Wiese.' },
-      { name: 'Schlittelweekend', description: 'Anfang Jahr geht es für ein Wochenende in ein Haus im Schnee.' },
+      { name: 'Wolfsweekend', description: 'Anfang Jahr verbringen die Wölfe ein Wochenende zusammen in einem Lagerhaus.' },
       { name: 'Lager', description: 'Pfingstlager im Zelt und abwechselnd Sommer- oder Herbstlager mit der ganzen Stufe.' },
     ],
   },
   {
     id: 'pfader',
     name: 'Pfadistufe',
-    ageRange: '11–15 Jahre',
+    ageRange: '10–14 Jahre',
     leiterStufe: 'Pfadistufe',
     color: 'var(--stufe-pfader)',
     description:
@@ -92,7 +94,7 @@ const STUFEN_STATIC: StufeData[] = [
   {
     id: 'pio',
     name: 'Piostufe',
-    ageRange: '15–17 Jahre',
+    ageRange: '14–16 Jahre',
     leiterStufe: 'Piostufe',
     color: 'var(--stufe-pio)',
     description:
@@ -114,21 +116,18 @@ const STUFEN_STATIC: StufeData[] = [
 export class StufenService {
   private readonly wp = inject(WordpressApiService);
 
-  /** Stufen enriched with color and photographs from WP groups (falls back to static data) */
+  /** Stufen enriched with color and logo from WP groups (falls back to static data) */
   readonly stufen = computed((): StufeData[] => {
     const wpGroups = this.wp.groups();
     if (wpGroups.length === 0) return STUFEN_STATIC;
 
     return STUFEN_STATIC.map(stufe => {
       const groupIds = STUFE_GROUP_IDS[stufe.id] ?? [];
-      const wpGroup = wpGroups.find(g => groupIds.includes(g.id));
+      const groups = wpGroups.filter(g => groupIds.includes(g.id));
       return {
         ...stufe,
-        color:       wpGroup?.color       || stufe.color,
-
-        imageUrls:   wpGroup?.image_url
-                       ? [wpGroup.image_url, ...stufe.imageUrls.slice(1)]
-                       : stufe.imageUrls,
+        color:   groups.find(g => g.color)?.color || stufe.color,
+        logoUrl: groups.find(g => g.image_url)?.image_url ?? undefined,
       };
     });
   });

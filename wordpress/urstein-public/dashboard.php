@@ -6,8 +6,19 @@ function public_fields() {
     return ['first_name'=>'Vorname', 'last_name'=>'Nachname', 'nickname'=>'Pfadiname', 'photo'=>'Profilfoto',
         'email'=>'Persönliche E-Mail', 'tel'=>'Telefon', 'beruf'=>'Beruf', 'seit_leiter'=>'Leiter seit', 'seit_pfadi'=>'Pfadi seit'];
 }
+// Facts for the Leiterteam cards. They are entered here so the site does not depend on a theme update.
+function profile_inputs() {
+    return ['beruf'=>['Beruf','text'], 'seit_leiter'=>['Leiter seit (Jahr)','number'], 'seit_pfadi'=>['Pfadi seit (Jahr)','number']];
+}
 function visibility_form($user) {
     wp_nonce_field('urstein-profile-'.$user->ID, 'urstein_visibility_nonce');
+    echo '<h2>Angaben für die Website</h2><table class="form-table"><tbody>';
+    foreach (profile_inputs() as $key=>$input) {
+        $limits = $input[1] === 'number' ? ' min="1900" max="'.esc_attr(gmdate('Y')).'" placeholder="z. B. 2018"' : ' maxlength="80" class="regular-text"';
+        echo '<tr><th><label for="urstein_'.esc_attr($key).'">'.esc_html($input[0]).'</label></th><td><input type="'.esc_attr($input[1]).'" id="urstein_'.esc_attr($key).
+            '" name="urstein_profile['.esc_attr($key).']" value="'.esc_attr(get_user_meta($user->ID, $key, true)).'"'.$limits.'></td></tr>';
+    }
+    echo '</tbody></table>';
     echo '<h2>Öffentliches Profil</h2><p>Diese Angaben dürfen auf der Website erscheinen. Die Teamadresse wird standardmässig angezeigt.</p>';
     $selected = (array)get_user_meta($user->ID, 'urstein_public_fields', true);
     foreach (public_fields() as $key=>$label) {
@@ -18,9 +29,22 @@ function visibility_form($user) {
 function save_visibility($id) {
     if (!current_user_can('edit_user', $id) || !wp_verify_nonce($_POST['urstein_visibility_nonce'] ?? '', 'urstein-profile-'.$id)) return;
     update_user_meta($id, 'urstein_public_fields', array_values(array_intersect(array_keys(public_fields()), (array)($_POST['urstein_public'] ?? []))));
+    $values = wp_unslash($_POST['urstein_profile'] ?? []);
+    foreach (profile_inputs() as $key=>$input) {
+        if (!is_array($values) || !is_string($values[$key] ?? null)) continue;
+        $value = sanitize_text_field($values[$key]);
+        if ($input[1] === 'number') {
+            $year = absint($value);
+            $value = $year >= 1900 && $year <= (int)gmdate('Y') ? (string)$year : '';
+        } else {
+            $value = mb_substr($value, 0, 80);
+        }
+        update_user_meta($id, $key, $value);
+    }
 }
 foreach (['show_user_profile','edit_user_profile'] as $hook) add_action($hook, __NAMESPACE__ . '\\visibility_form');
-foreach (['personal_options_update','edit_user_profile_update'] as $hook) add_action($hook, __NAMESPACE__ . '\\save_visibility');
+// Priority 20: after the theme has saved its own profile fields.
+foreach (['personal_options_update','edit_user_profile_update'] as $hook) add_action($hook, __NAMESPACE__ . '\\save_visibility', 20);
 
 add_action('admin_menu', function () {
     add_menu_page('Bestellungen','Bestellungen','edit_shop','urstein-orders', __NAMESPACE__ . '\\orders_screen','dashicons-clipboard');
@@ -36,14 +60,41 @@ function settings_screen() {
             update_option($key, $email);
         }
         update_option('urstein_gallery_album', absint($_POST['album']));
+        // Only the hash is stored. An empty field keeps the current password.
+        $password = trim((string)wp_unslash($_POST['urstein_gallery_password'] ?? ''));
+        if ($password !== '') {
+            if (strlen($password) < 8 || strlen($password) > 200) wp_die('Das Foto-Passwort braucht mindestens 8 Zeichen.');
+            update_option('urstein_gallery_password', wp_hash_password($password), false);
+        }
     }
-    echo '<div class="wrap"><h1>Pfadi-Website</h1><form method="post">';
+    $notice = '';
+    if (isset($_POST['urstein_test_mail'])) {
+        check_admin_referer('urstein-settings');
+        $to = get_option('urstein_team_email', '');
+        $error = '';
+        $catch = function ($failure) use (&$error) { $error = $failure->get_error_message(); };
+        add_action('wp_mail_failed', $catch);
+        $sent = is_email($to) && wp_mail($to, 'Test der Pfadi-Website',
+            "Diese Test-E-Mail wurde im WordPress-Dashboard ausgelöst.\nWenn sie ankommt, funktioniert der Versand für Kontaktformular und Bestellungen.");
+        remove_action('wp_mail_failed', $catch);
+        $text = $sent ? 'Test-E-Mail an '.$to.' übergeben. Bitte das Postfach prüfen, auch den Spam-Ordner.'
+            : 'Der Versand ist fehlgeschlagen: '.($error ?: 'Es ist keine gültige Teamadresse gespeichert.');
+        $notice = '<div class="notice notice-'.($sent ? 'success' : 'error').'"><p>'.esc_html($text).'</p></div>';
+    }
+    echo '<div class="wrap"><h1>Pfadi-Website</h1>'.$notice.'<form method="post">';
     wp_nonce_field('urstein-settings');
     foreach (['urstein_team_email'=>'Öffentliche Teamadresse und Kontaktpostfach','urstein_shop_email'=>'Postfach der Bekleidungsstelle'] as $key=>$label) {
         echo '<p><label>'.esc_html($label).' <input required type="email" name="'.esc_attr($key).'" value="'.esc_attr(get_option($key, '')).'"></label></p>';
     }
-    echo '<p><label>Öffentliches FooGallery-Album (ID) <input type="number" min="1" name="album" value="'.absint(get_option('urstein_gallery_album', 542)).'"></label></p>';
+    echo '<p><label>FooGallery-Album für die Seite «Bilder» (ID) <input type="number" min="1" name="album" value="'.absint(get_option('urstein_gallery_album', 542)).'"></label></p>';
+    $has_password = get_option('urstein_gallery_password', '') !== '';
+    echo '<p><label>Neues Passwort für die Fotos <input type="password" name="urstein_gallery_password" minlength="8" maxlength="200" autocomplete="new-password"></label><br>';
+    echo '<span class="description">'.esc_html($has_password
+        ? 'Es ist ein Passwort gesetzt. Feld leer lassen, um es zu behalten. Ein neues Passwort meldet alle Familien wieder ab.'
+        : 'Noch kein Passwort gesetzt: Die Fotos sind auf der Website geschlossen. Das Passwort geben die Leitenden den Familien weiter.').'</span></p>';
     submit_button('Speichern', 'primary', 'urstein_settings');
+    echo '<p>Kontaktformular und Bestellungen brauchen den E-Mail-Versand von WordPress. Der Test schickt eine E-Mail an die gespeicherte Teamadresse.</p>';
+    submit_button('Test-E-Mail senden', 'secondary', 'urstein_test_mail', false, ['formnovalidate'=>'formnovalidate']);
     echo '</form></div>';
 }
 

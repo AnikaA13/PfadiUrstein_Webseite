@@ -24,7 +24,7 @@ export interface Slide {
 export class CarouselComponent {
   readonly slides = input.required<Slide[]>();
   /** Milliseconds per slide when playing automatically */
-  readonly interval = input(7000);
+  readonly interval = input(5000);
 
   readonly current = signal(0);
   readonly userPaused = signal(false);

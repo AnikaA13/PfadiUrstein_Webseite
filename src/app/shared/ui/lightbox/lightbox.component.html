@@ -1,0 +1,31 @@
+<dialog #dialog aria-label="Foto in gross" (close)="opened.set(false)"
+  (keydown.arrowLeft)="step(-1)" (keydown.arrowRight)="step(1)"
+  class="fixed inset-0 m-0 p-0 w-full h-dvh max-w-none max-h-none bg-black text-white overflow-hidden backdrop:bg-black">
+  @if (opened() && photo(); as current) {
+    <div class="relative w-full h-full flex items-center justify-center" (touchstart)="onTouchStart($event)" (touchend)="onTouchEnd($event)">
+      <!-- A new element per photo: the old photo must not stay on screen while the next one loads -->
+      @for (shown of [current]; track shown.url) {
+        <img [src]="shown.large" [alt]="shown.alt || 'Foto ' + (index() + 1) + ' von ' + photos().length"
+          class="max-w-full max-h-full object-contain select-none" />
+      }
+      @if (photos().length > 1 && upcoming(); as next) { <img [src]="next.large" alt="" class="hidden" /> }
+
+      <div class="absolute top-0 inset-x-0 flex items-center gap-3 p-3 bg-linear-to-b from-black/70 to-transparent">
+        <p class="text-sm font-semibold mr-auto pl-1" aria-live="polite">{{ index() + 1 }} / {{ photos().length }}</p>
+        <a [href]="current.url" target="_blank" rel="noopener" class="control px-4 text-sm font-semibold no-underline">Original öffnen</a>
+        <button type="button" (click)="close()" aria-label="Schliessen" class="control w-11">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      @if (photos().length > 1) {
+        <button type="button" (click)="step(-1)" aria-label="Vorheriges Foto" class="control w-11 absolute left-2 top-1/2 -translate-y-1/2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button type="button" (click)="step(1)" aria-label="Nächstes Foto" class="control w-11 absolute right-2 top-1/2 -translate-y-1/2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      }
+    </div>
+  }
+</dialog>

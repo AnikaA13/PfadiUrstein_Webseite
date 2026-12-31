@@ -12,5 +12,5 @@ import { RouterLink } from '@angular/router';
 export class FooterComponent {
   readonly year = new Date().getFullYear();
   readonly links = [['/pfadiheim','Pfadiheim'],['/downloads','Downloads'],['/shop','Shop'],
-    ['/bilder','Bilder'],['/wiki','Pfadi ABC'],['/suche','Suche']];
+    ['/bilder','Bilder'],['/suche','Suche']];
 }

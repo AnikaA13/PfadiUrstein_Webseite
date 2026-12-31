@@ -1,0 +1,14 @@
+@reference "../../../../styles.css";
+
+/* Round buttons on top of the photo */
+.control {
+  @apply h-11 flex items-center justify-center rounded-full bg-black/55 text-white transition-colors;
+}
+
+.control:hover {
+  @apply bg-black/80;
+}
+
+.control:focus-visible {
+  @apply [outline:3px_solid_#fff] outline-offset-2;
+}

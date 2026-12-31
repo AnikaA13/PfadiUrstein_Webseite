@@ -14,7 +14,7 @@ function page_titles() {
         'kontakt'=>'Kontakt', 'stufen'=>'Stufen', 'stufen/biber'=>'Biberstufe', 'stufen/woelfe'=>'Wolfsstufe',
         'stufen/pfader'=>'Pfadistufe', 'stufen/pio'=>'Piostufe', 'downloads'=>'Downloads', 'ueber-uns'=>'Über uns',
         'elternkomitee'=>'Elternkomitee','apv'=>'Alt-Pfader-Verein',
-        'shop'=>'Pfadi-Shop', 'schnuppern'=>'Schnuppern', 'wiki'=>'Pfadi ABC', 'pfadiheim'=>'Pfadiheim',
+        'shop'=>'Pfadi-Shop', 'schnuppern'=>'Schnuppern', 'pfadiheim'=>'Pfadiheim',
         'bilder'=>'Bilder', 'impressum'=>'Impressum und Datenschutz',
         'suche'=>'Suche','offline'=>'Offline'];
 }
@@ -25,7 +25,7 @@ function redirects() {
         'kontakt/elternrat'=>'elternkomitee','kontakt/leiterteam'=>'leiterteam','uber-uns/downloads'=>'downloads',
         'uber-uns/kalender'=>'aktivitaeten','kalender'=>'aktivitaeten','jubilaeum'=>'bilder',
         'abteilungskomitee'=>'elternkomitee','uber-uns/pfadiheim'=>'pfadiheim','uber-uns/informationen-zu-lagern'=>'lager',
-        'fotos'=>'bilder','bilder-neu'=>'bilder','new_order_action'=>'shop'];
+        'fotos'=>'bilder','bilder-neu'=>'bilder','new_order_action'=>'shop','wiki'=>'ueber-uns'];
 }
 
 add_action('template_redirect', function () {
@@ -57,18 +57,18 @@ add_action('template_redirect', function () {
     $title = $titles[$path] ?? null;
     $description = '';
     $image = '';
+    // The galleries are behind the photo password, so their names stay out of the page source.
+    $photos = $path === 'bilder' || strpos($path, 'bilder/gallery/') === 0;
+    if ($photos) $title = 'Bilder';
     if ($title === null) {
-        if (preg_match('~^bilder/gallery/([^/]+)$~', $path, $m)) {
-            $type = 'foogallery';
-            $post = get_page_by_path($m[1], OBJECT, [$type]);
-        } elseif (preg_match('~^(event|camp|news|download|fact)/([^/]+)$~', $path, $m)) {
+        if (preg_match('~^(event|camp|news|download)/([^/]+)$~', $path, $m)) {
             $type = $m[1];
             $post = get_page_by_path($m[2], OBJECT, [$type]);
         } else {
             $type = 'page';
             $post = get_page_by_path($path, OBJECT, ['page']);
         }
-        if ($type === 'foogallery' ? visible_gallery($post) : public_post($post, $type)) {
+        if (public_post($post, $type)) {
             $title = $post->post_title;
             $description = wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_excerpt ?: $post->post_content)), 32);
             if ($type === 'event' || $type === 'camp') {
@@ -93,6 +93,7 @@ add_action('template_redirect', function () {
     $html = preg_replace('~<base href="[^"]*">~', '<base href="'.esc_url(content_url('/urstein/'.$release.'/')).'">', $html, 1);
     $tags = '<title>'.esc_html($title).'</title><meta property="og:title" content="'.esc_attr($title).'">';
     $tags .= '<meta property="og:type" content="website"><meta property="og:locale" content="de_CH">';
+    if ($photos) $tags .= '<meta name="robots" content="noindex">';
     $tags .= '<meta property="og:url" content="'.esc_url(home_url('/'.$path)).'">';
     $image = $image ?: content_url('/urstein/'.$release.'/assets/Pictures/Logo.jpg');
     if ($image) $tags .= '<meta property="og:image" content="'.esc_url($image).'">';

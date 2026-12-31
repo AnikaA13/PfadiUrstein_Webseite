@@ -14,6 +14,7 @@ import { SchnuppernListComponent } from './schnuppern/feature/schnuppern-list/sc
 import { DetailComponent } from './shared/ui/detail.component';
 import { InformationComponent } from './shared/ui/information.component';
 import { ArchiveComponent } from './shared/ui/archive.component';
+import { BilderListComponent } from './bilder/feature/bilder-list/bilder-list.component';
 
 export const appRoutes: Routes = [
   {path:'', pathMatch:'full', component:HomeListComponent, title:'Startseite'},
@@ -36,8 +37,10 @@ export const appRoutes: Routes = [
   ...Object.entries({apv:'Alt-Pfader-Verein',pfadiheim:'Pfadiheim',
     impressum:'Impressum und Datenschutz',offline:'Offline'})
     .map(([path,label]) => ({path,title:label,data:{label},component:InformationComponent})),
-  ...Object.entries({wiki:'Pfadi ABC',bilder:'Bilder','bilder/gallery/:slug':'Galerie',suche:'Suche'})
-    .map(([path,label]) => ({path,title:label,data:{label},component:ArchiveComponent})),
-  ...['event','camp','news','fact','download'].map(kind => ({path:kind+'/:slug',data:{kind},component:DetailComponent})),
+  {path:'bilder',component:BilderListComponent,title:'Bilder'},
+  {path:'bilder/gallery/:slug',component:BilderListComponent,title:'Bilder'},
+  {path:'suche',component:ArchiveComponent,title:'Suche',data:{label:'Suche'}},
+  {path:'wiki', redirectTo:'ueber-uns', pathMatch:'full'},
+  ...['event','camp','news','download'].map(kind => ({path:kind+'/:slug',data:{kind},component:DetailComponent})),
   {path:'**',component:DetailComponent},
 ];

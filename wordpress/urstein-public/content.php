@@ -30,7 +30,7 @@ function record($post, $full = false) {
     $type = $post->post_type;
     $item = ['id' => $id, 'slug' => $post->post_name, 'title' => ['rendered' => $post->post_title],
         'date' => get_post_datetime($post)->format(DATE_ATOM), 'link' => "/$type/{$post->post_name}",
-        'content' => ['rendered' => $full || $type === 'fact' ? wp_kses_post(apply_filters('the_content', $post->post_content)) : ''],
+        'content' => ['rendered' => $full ? wp_kses_post(apply_filters('the_content', $post->post_content)) : ''],
         'image' => get_the_post_thumbnail_url($id, 'large') ?: null];
     if ($type === 'place') {
         $url = trim($post->post_content);
@@ -71,9 +71,6 @@ function records($request) {
         $args['meta_key'] = 'start_time';
         $args['orderby'] = 'meta_value';
         $args['order'] = 'ASC';
-    } elseif ($type === 'fact') {
-        $args['orderby'] = 'title';
-        $args['order'] = 'ASC';
     }
     return array_map(__NAMESPACE__ . '\\record', get_posts($args));
 }
@@ -113,6 +110,55 @@ function profiles($council) {
     return $result;
 }
 
+// The photos are for Pfadi families only. One shared password, set under Einstellungen → Pfadi-Website,
+// opens the galleries in a browser for 30 days. As long as no password is set, the galleries stay closed.
+// This protects the gallery pages. The image files themselves keep their address in wp-content/uploads.
+function gallery_token($expires) {
+    $hash = (string)get_option('urstein_gallery_password', '');
+    return $hash === '' ? '' : $expires . '.' . hash_hmac('sha256', $expires . '|' . $hash, wp_salt('auth'));
+}
+
+function gallery_unlocked($request) {
+    $token = (string)$request->get_header('X-Urstein-Photos');
+    $expires = (int)$token;
+    $valid = gallery_token($expires);
+    return $expires > time() && $valid !== '' && hash_equals($valid, $token);
+}
+
+function gallery_response($data) {
+    if (is_wp_error($data)) return $data;
+    $response = new \WP_REST_Response($data);
+    $response->header('Cache-Control', 'private, no-store');
+    return $response;
+}
+
+function gallery_login($request) {
+    $hash = (string)get_option('urstein_gallery_password', '');
+    if ($hash === '') return failure('Die Fotos sind zurzeit nicht freigeschaltet.', 503);
+    // Slow down guessing: ten wrong tries per address, then a break of 15 minutes.
+    $key = 'urstein_photo_tries_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
+    $tries = (int)get_transient($key);
+    if ($tries >= 10) return failure('Zu viele Versuche. Bitte in 15 Minuten nochmals probieren.', 429);
+    $password = $request['password'];
+    if (!is_string($password) || strlen($password) > 200 || !wp_check_password($password, $hash)) {
+        set_transient($key, $tries + 1, 15 * MINUTE_IN_SECONDS);
+        return failure('Das Passwort stimmt nicht.', 403);
+    }
+    $expires = time() + 30 * DAY_IN_SECONDS;
+    return gallery_response(['token' => gallery_token($expires), 'expires' => $expires]);
+}
+
+function gallery_photo_ids($gallery) {
+    $key = defined('FOOGALLERY_META_ATTACHMENTS') ? FOOGALLERY_META_ATTACHMENTS : 'foogallery_attachments';
+    return array_values(array_filter(array_map('absint', (array)get_post_meta($gallery, $key, true))));
+}
+
+// A resized copy if WordPress made one, otherwise nothing (never the original as a preview).
+function gallery_size($id, $size) {
+    $image = wp_get_attachment_image_src($id, $size);
+    return $image && !empty($image[3]) ? $image[0] : '';
+}
+
 function gallery_posts($album) {
     $post = get_post($album);
     if (!$album || !public_post($post, 'foogallery-album')) return [];
@@ -122,12 +168,17 @@ function gallery_posts($album) {
 }
 
 function galleries($request) {
+    if (!gallery_unlocked($request)) return failure('Bitte zuerst das Passwort eingeben.', 401);
     $album = (int)get_option('urstein_gallery_album', 542);
     if ($request['group']) {
         global $wpdb;
         $album = (int)$wpdb->get_var($wpdb->prepare('SELECT album FROM `groups` WHERE id=%d', $request['group']));
     }
-    return array_map(function ($p) { return ['slug'=>$p->post_name, 'title'=>$p->post_title]; }, gallery_posts($album));
+    return gallery_response(array_map(function ($p) {
+        $ids = gallery_photo_ids($p->ID);
+        $cover = $ids ? (gallery_size($ids[0], 'medium_large') ?: wp_get_attachment_image_url($ids[0], 'medium')) : '';
+        return ['slug'=>$p->post_name, 'title'=>$p->post_title, 'count'=>count($ids), 'cover'=>$cover ?: null];
+    }, gallery_posts($album)));
 }
 
 function visible_gallery($post) {
@@ -144,22 +195,24 @@ function visible_gallery($post) {
 }
 
 function gallery($request) {
+    if (!gallery_unlocked($request)) return failure('Bitte zuerst das Passwort eingeben.', 401);
     $post = get_page_by_path(sanitize_title($request['slug']), OBJECT, ['foogallery']);
     if (!visible_gallery($post)) return failure('Galerie nicht gefunden.', 404);
     $images = [];
-    $attachment_key = defined('FOOGALLERY_META_ATTACHMENTS') ? FOOGALLERY_META_ATTACHMENTS : 'foogallery_attachments';
-    foreach ((array)get_post_meta($post->ID, $attachment_key, true) as $id) {
-        $full = wp_get_attachment_image_url((int)$id, 'full');
-        if ($full) $images[] = ['url'=>$full, 'thumbnail'=>wp_get_attachment_image_url($id, 'medium') ?: $full,
-            'alt'=>get_post_meta($id, '_wp_attachment_image_alt', true)];
+    foreach (gallery_photo_ids($post->ID) as $id) {
+        $full = wp_get_attachment_image_url($id, 'full');
+        // url: original, large: for the big view, thumbnail: for the overview
+        if ($full) $images[] = ['url'=>$full, 'large'=>gallery_size($id, 'large') ?: $full,
+            'thumbnail'=>gallery_size($id, 'medium_large') ?: wp_get_attachment_image_url($id, 'medium') ?: $full,
+            'alt'=>(string)get_post_meta($id, '_wp_attachment_image_alt', true)];
     }
-    return ['title'=>$post->post_title, 'images'=>$images];
+    return gallery_response(['title'=>$post->post_title, 'images'=>$images]);
 }
 
 function search($request) {
     $term = input_text($request, 'q', 200);
     if (!$term) return [];
-    $posts = get_posts(['s'=>$term, 'post_type'=>['page','event','camp','news','fact','download'],
+    $posts = get_posts(['s'=>$term, 'post_type'=>['page','event','camp','news','download'],
         'post_status'=>'publish','has_password'=>false,'posts_per_page'=>50]);
     return array_map(function ($p) { return ['title'=>$p->post_title, 'url'=>get_permalink($p)]; }, $posts);
 }

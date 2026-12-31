@@ -1,4 +1,5 @@
 import { Component, ElementRef, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HeaderComponent } from '../../../shared/ui/header/header.component';
 import { BandComponent } from '../../../shared/ui/band/band.component';
@@ -13,7 +14,7 @@ const blank = () => ({ name: '', email: '', phone: '', address: '', notes: '' })
 @Component({
   selector: 'app-shop-list',
 
-  imports: [HeaderComponent, BandComponent, FormsModule, LoadStatusComponent],
+  imports: [HeaderComponent, BandComponent, FormsModule, LoadStatusComponent, NgTemplateOutlet],
   styleUrl: './shop-list.component.css',
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shop-list.component.html',
@@ -25,6 +26,7 @@ export class ShopListComponent {
   readonly total = computed(() => this.cart().reduce((sum, line) => sum + line.product.cents * line.quantity, 0));
   readonly selected: Record<number,string> = {};
   @ViewChild('checkout') private checkout?: ElementRef<HTMLDialogElement>;
+  @ViewChild('confirmation') private confirmation?: ElementRef<HTMLElement>;
   readonly cartCount = computed(() => this.cart().reduce((sum, line) => sum + line.quantity, 0));
   customer = blank();
   pending = signal(false);
@@ -70,6 +72,8 @@ export class ShopListComponent {
           this.receipt.set(receipt); this.cart.set([]); this.customer = blank(); this.lastAttempt = undefined;
           try { sessionStorage.removeItem('urstein-checkout'); } catch { /* Optional storage. */ }
           this.pending.set(false);
+          // The confirmation is rendered after this change; bring it into view.
+          setTimeout(() => this.confirmation?.nativeElement.scrollIntoView({block:'start'}));
         },
         error: e => {
           this.pending.set(false); this.error.set(e.error?.message || 'Bestellung noch nicht bestätigt. Bitte erneut versuchen.');

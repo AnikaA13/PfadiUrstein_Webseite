@@ -39,13 +39,14 @@ function route($path, $method, $callback, $namespace = 'urstein-public/v1') {
 }
 
 add_action('rest_api_init', function () {
-    route('/records/(?P<kind>event|camp|news|download|place|fact)', 'GET', __NAMESPACE__ . '\\records');
-    route('/detail/(?P<kind>event|camp|news|download|fact|page)', 'GET', __NAMESPACE__ . '\\detail');
+    route('/records/(?P<kind>event|camp|news|download|place)', 'GET', __NAMESPACE__ . '\\records');
+    route('/detail/(?P<kind>event|camp|news|download|page)', 'GET', __NAMESPACE__ . '\\detail');
     route('/groups', 'GET', __NAMESPACE__ . '\\groups');
     route('/leiterteam', 'GET', function () { return profiles(false); });
     route('/elternkomitee', 'GET', function () { return profiles(true); });
     route('/search', 'GET', __NAMESPACE__ . '\\search');
     route('/home-photos', 'GET', __NAMESPACE__ . '\\home_photos');
+    route('/gallery-login', 'POST', __NAMESPACE__ . '\\gallery_login');
     route('/galleries', 'GET', __NAMESPACE__ . '\\galleries');
     route('/gallery', 'GET', __NAMESPACE__ . '\\gallery');
     route('/products', 'GET', __NAMESPACE__ . '\\products');
@@ -56,6 +57,15 @@ add_action('rest_api_init', function () {
     route('/leiterteam', 'GET', function () { return profiles(false); }, 'urstein/v1');
     route('/signup', 'POST', __NAMESPACE__ . '\\signup', 'urstein/v1');
 }, 30);
+
+// WordPress itself lists every uploaded file under /wp-json/wp/v2/media, also for visitors who are
+// not logged in. The photos are behind a password, so that list is only for logged-in users.
+add_filter('rest_pre_dispatch', function ($result, $server, $request) {
+    if ($result === null && !is_user_logged_in() && preg_match('~^/wp/v2/media(/|$)~', $request->get_route())) {
+        return failure('Bitte anmelden.', 401);
+    }
+    return $result;
+}, 10, 3);
 
 function input_text($request, $key, $limit, $multiline = false) {
     $value = $request[$key] ?? '';

@@ -19,7 +19,7 @@
         <h2 class="font-serif text-white text-4xl md:text-6xl font-bold mt-2 drop-shadow-lg transition-all duration-700 delay-200 motion-reduce:transition-none"
           [class.translate-y-0]="active" [class.translate-y-3]="!active" [class.opacity-0]="!active">{{ slide.title }}</h2>
         <p class="text-white/95 text-base md:text-lg mt-3 max-w-xl drop-shadow">{{ slide.text }}</p>
-        <a [routerLink]="slide.path" [fragment]="slide.fragment"
+        <a [routerLink]="slide.path" [fragment]="slide.fragment" [queryParams]="slide.query"
           class="mt-6 bg-white text-gray-900 uppercase tracking-widest text-xs md:text-sm font-bold px-6 py-3 rounded shadow-md hover:bg-gray-100 transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">
           {{ slide.button }}
         </a>

@@ -101,10 +101,13 @@ function profiles($council) {
             return in_array($key, $public, true) ? (string)get_user_meta($id, $key, true) : '';
         };
         $avatar = get_user_meta($id, 'basic_user_avatar', true);
+        // An address entered for the website wins over the account address. Without either, the card shows no address.
+        $own_email = (string)get_user_meta($id, 'urstein_public_email', true);
+        if (!is_email($own_email)) $own_email = in_array('email', $public, true) ? $user->user_email : '';
         $result[] = ['id' => $id, 'groupId' => $group, 'name' => trim($meta('first_name').' '.$meta('last_name')),
             'pfadiname' => $meta('nickname'), 'funktion' => $roles[$role], 'stufe' => $stufen[$group] ?? '',
             'imageUrl' => in_array('photo', $public, true) && is_array($avatar) ? esc_url_raw($avatar['full'] ?? $avatar[0] ?? '') : '',
-            'email' => in_array('email', $public, true) ? $user->user_email : get_option('urstein_team_email', ''),
+            'email' => $own_email,
             'telefon' => $meta('tel'), 'beruf' => $meta('beruf'), 'seitLeiter' => $meta('seit_leiter'), 'seitPfadi' => $meta('seit_pfadi')];
     }
     return $result;

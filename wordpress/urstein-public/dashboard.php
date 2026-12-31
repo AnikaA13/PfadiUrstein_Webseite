@@ -4,22 +4,26 @@ defined('ABSPATH') || exit;
 
 function public_fields() {
     return ['first_name'=>'Vorname', 'last_name'=>'Nachname', 'nickname'=>'Pfadiname', 'photo'=>'Profilfoto',
-        'email'=>'Persönliche E-Mail', 'tel'=>'Telefon', 'beruf'=>'Beruf', 'seit_leiter'=>'Leiter seit', 'seit_pfadi'=>'Pfadi seit'];
+        'email'=>'E-Mail dieses Kontos', 'tel'=>'Telefon', 'beruf'=>'Beruf', 'seit_leiter'=>'Leiter seit', 'seit_pfadi'=>'Pfadi seit'];
 }
 // Facts for the Leiterteam cards. They are entered here so the site does not depend on a theme update.
 function profile_inputs() {
-    return ['beruf'=>['Beruf','text'], 'seit_leiter'=>['Leiter seit (Jahr)','number'], 'seit_pfadi'=>['Pfadi seit (Jahr)','number']];
+    // urstein_public_email: some accounts use a shared or private address that must not be the one on the site.
+    return ['beruf'=>['Beruf','text'], 'seit_leiter'=>['Leiter seit (Jahr)','number'], 'seit_pfadi'=>['Pfadi seit (Jahr)','number'],
+        'urstein_public_email'=>['E-Mail auf der Website','email']];
 }
 function visibility_form($user) {
     wp_nonce_field('urstein-profile-'.$user->ID, 'urstein_visibility_nonce');
     echo '<h2>Angaben für die Website</h2><table class="form-table"><tbody>';
     foreach (profile_inputs() as $key=>$input) {
-        $limits = $input[1] === 'number' ? ' min="1900" max="'.esc_attr(gmdate('Y')).'" placeholder="z. B. 2018"' : ' maxlength="80" class="regular-text"';
+        $limits = $input[1] === 'number' ? ' min="1900" max="'.esc_attr(gmdate('Y')).'" placeholder="z. B. 2018"'
+            : ' maxlength="'.($input[1] === 'email' ? 254 : 80).'" class="regular-text"';
+        $hint = $input[1] === 'email' ? '<p class="description">Diese Adresse erscheint auf der Website, auch wenn das Konto eine andere hat. Leer lassen, dann gilt die Auswahl unter «Öffentliches Profil».</p>' : '';
         echo '<tr><th><label for="urstein_'.esc_attr($key).'">'.esc_html($input[0]).'</label></th><td><input type="'.esc_attr($input[1]).'" id="urstein_'.esc_attr($key).
-            '" name="urstein_profile['.esc_attr($key).']" value="'.esc_attr(get_user_meta($user->ID, $key, true)).'"'.$limits.'></td></tr>';
+            '" name="urstein_profile['.esc_attr($key).']" value="'.esc_attr(get_user_meta($user->ID, $key, true)).'"'.$limits.'>'.$hint.'</td></tr>';
     }
     echo '</tbody></table>';
-    echo '<h2>Öffentliches Profil</h2><p>Diese Angaben dürfen auf der Website erscheinen. Die Teamadresse wird standardmässig angezeigt.</p>';
+    echo '<h2>Öffentliches Profil</h2><p>Diese Angaben dürfen auf der Website erscheinen. Ohne Haken und ohne «E-Mail auf der Website» erscheint keine E-Mail-Adresse.</p>';
     $selected = (array)get_user_meta($user->ID, 'urstein_public_fields', true);
     foreach (public_fields() as $key=>$label) {
         echo '<label><input type="checkbox" name="urstein_public[]" value="'.esc_attr($key).'" ' .
@@ -36,6 +40,9 @@ function save_visibility($id) {
         if ($input[1] === 'number') {
             $year = absint($value);
             $value = $year >= 1900 && $year <= (int)gmdate('Y') ? (string)$year : '';
+        } elseif ($input[1] === 'email') {
+            $value = sanitize_email($value);
+            if (!is_email($value)) $value = '';
         } else {
             $value = mb_substr($value, 0, 80);
         }
@@ -59,6 +66,10 @@ function settings_screen() {
             if (!is_email($email)) wp_die('Bitte gültige Teamadressen eintragen.');
             update_option($key, $email);
         }
+        // Optional: an empty field sends the feedback to the team address.
+        $feedback = sanitize_email(wp_unslash($_POST['urstein_feedback_email'] ?? ''));
+        if ($feedback !== '' && !is_email($feedback)) wp_die('Bitte eine gültige Adresse für das Feedback eintragen.');
+        update_option('urstein_feedback_email', $feedback, false);
         update_option('urstein_gallery_album', absint($_POST['album']));
         // Only the hash is stored. An empty field keeps the current password.
         $password = trim((string)wp_unslash($_POST['urstein_gallery_password'] ?? ''));
@@ -86,6 +97,8 @@ function settings_screen() {
     foreach (['urstein_team_email'=>'Öffentliche Teamadresse und Kontaktpostfach','urstein_shop_email'=>'Postfach der Bekleidungsstelle'] as $key=>$label) {
         echo '<p><label>'.esc_html($label).' <input required type="email" name="'.esc_attr($key).'" value="'.esc_attr(get_option($key, '')).'"></label></p>';
     }
+    echo '<p><label>Postfach für Feedback zur Website <input type="email" name="urstein_feedback_email" value="'.esc_attr(get_option('urstein_feedback_email', '')).'"></label><br>';
+    echo '<span class="description">Wird auf der Website nicht angezeigt. Leer lassen, dann geht das Feedback an die Teamadresse.</span></p>';
     echo '<p><label>FooGallery-Album für die Seite «Bilder» (ID) <input type="number" min="1" name="album" value="'.absint(get_option('urstein_gallery_album', 542)).'"></label></p>';
     $has_password = get_option('urstein_gallery_password', '') !== '';
     echo '<p><label>Neues Passwort für die Fotos <input type="password" name="urstein_gallery_password" minlength="8" maxlength="200" autocomplete="new-password"></label><br>';

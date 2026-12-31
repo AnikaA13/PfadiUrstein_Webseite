@@ -8,6 +8,16 @@ import { RouterLink } from '@angular/router';
 import { WordpressApiService } from '../../../shared/data/wordpress-api.service';
 import { StufenService } from '../../../ueber-uns/data/stufen.service';
 
+/** The notice about the new website is shown up to and including this day, then it disappears by itself */
+const NEW_SITE_NOTICE_UNTIL = new Date(2027, 0, 31, 23, 59, 59);
+
+/** Temporary first slide after the launch: remove it together with the constant above */
+const NEW_SITE_NOTICE: Slide = {
+  image: 'header-zelte', position: '50% 55%', alt: 'Zelte der Pfadi Urstein auf einer Wiese',
+  title: 'Neue Website', text: 'Unsere Website ist neu. Fehlt etwas oder funktioniert etwas nicht? Sag es uns.',
+  button: 'Feedback geben', path: '/kontakt', query: { thema: 'website' },
+};
+
 @Component({
   selector: 'app-home-list',
   imports: [CarouselComponent, BandComponent, LoadStatusComponent, SwissDatePipe, RouterLink],
@@ -23,6 +33,7 @@ export class HomeListComponent {
 
   /** Homepage slider: one photo, one theme, one button per slide */
   readonly slides: Slide[] = [
+    ...(new Date() <= NEW_SITE_NOTICE_UNTIL ? [NEW_SITE_NOTICE] : []),
     { image: 'hero-gruppe-urstein', position: '55% 45%', alt: 'Gruppenfoto der Pfadi Urstein vor einem Lagerhaus mit Urstein-Fahne',
       title: 'Schnuppern', text: 'Komm an einem Samstagnachmittag vorbei und probier die Pfadi aus.',
       button: 'Schnupperbesuch anfragen', path: '/schnuppern' },

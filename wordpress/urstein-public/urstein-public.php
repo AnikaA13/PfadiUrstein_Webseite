@@ -96,7 +96,14 @@ function contact($request) {
     $message = input_text($request, 'message', 5000, true);
     if (!$name || !is_email($email) || !$message) return failure('Bitte Name, E-Mail und Nachricht prüfen.');
     $mailbox = get_option('urstein_team_email', '');
-    if (!is_email($mailbox) || !wp_mail($mailbox, 'Kontakt über die Pfadi-Website',
+    $subject = 'Kontakt über die Pfadi-Website';
+    // Feedback about the website itself goes to its own mailbox, if one is set.
+    if ($request->get_param('topic') === 'website') {
+        $subject = 'Feedback zur neuen Website';
+        $feedback = get_option('urstein_feedback_email', '');
+        if (is_email($feedback)) $mailbox = $feedback;
+    }
+    if (!is_email($mailbox) || !wp_mail($mailbox, $subject,
         "$name\n$email\n\n$message", ['Reply-To: ' . $email])) {
         return failure('Die Nachricht konnte nicht versendet werden.', 503);
     }

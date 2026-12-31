@@ -1,38 +1,83 @@
-# PfadiUrstein
+# Website der Pfadi Urstein Herisau
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.11.
+Der Code der Website [pfadiherisau.ch](https://pfadiherisau.ch).
 
-## Inhalt
+## So ist die Website aufgebaut
 
-- [PfadiUrstein](#pfadiurstein)
-  - [Inhalt](#inhalt)
-  - [Development server](#development-server)
-  - [Code scaffolding](#code-scaffolding)
-  - [Build](#build)
-  - [Running unit tests](#running-unit-tests)
-  - [Running end-to-end tests hallo](#running-end-to-end-tests-hallo)
-  - [Further help](#further-help)
+- **Die Website** ist eine Angular-Anwendung (Ordner `src/`). Sie zeigt die Seiten an, die Besucher sehen.
+- **Die Inhalte** kommen aus WordPress: Aktivitäten, Lager, News, Downloads, Leiterprofile, Shop und Fotos. Sie werden wie bisher im WordPress-Dashboard gepflegt.
+- **Das Plugin** `urstein-public` (Ordner `wordpress/urstein-public/`) verbindet beides. Es liefert die Inhalte an die Website und nimmt Anmeldungen, Bestellungen und Kontaktnachrichten entgegen.
 
-## Development server
+Feste Texte wie die Beschreibungen der Stufen, «Über uns» oder das Pfadiheim stehen direkt im Code.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Dokumentation
 
-## Code scaffolding
+| Dokument | Für wen |
+| --- | --- |
+| [docs/INHALTE.md](docs/INHALTE.md) | Leitende: Was pflege ich wo im WordPress-Dashboard? |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Webmaster: Website veröffentlichen und zurückschalten |
+| [AGENTS.md](AGENTS.md) | Regeln für Gestaltung und Code (Englisch, auch für KI-Assistenten) |
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Lokal starten
 
-## Build
+Es braucht [Node.js](https://nodejs.org) in einer aktuellen LTS-Version.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```powershell
+npm install
+npm start
+```
 
-## Running unit tests
+Danach läuft die Website unter `http://localhost:4200`. Änderungen am Code erscheinen sofort.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+### Inhalte aus WordPress anzeigen
 
-## Running end-to-end tests hallo
+Ohne WordPress startet die Website, zeigt aber keine Aktivitäten, Lager oder Personen. Damit die Inhalte erscheinen, leitet man die Anfragen an ein WordPress mit dem Plugin weiter, zum Beispiel an den Testserver.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+1. Die Datei `src/proxy.conf.json` anlegen:
 
-## Further help
+   ```json
+   {
+     "/wp-json/**": { "target": "https://test.pfadiherisau.ch", "secure": true, "changeOrigin": true },
+     "/wp-content/uploads/**": { "target": "https://test.pfadiherisau.ch", "secure": true, "changeOrigin": true }
+   }
+   ```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+2. Die Website mit dieser Datei starten:
+
+   ```powershell
+   npx ng serve --proxy-config src/proxy.conf.json
+   ```
+
+Achtung: Anmeldungen, Bestellungen und Kontaktnachrichten landen dann wirklich auf diesem Server. Deshalb nie den Server von pfadiherisau.ch eintragen.
+
+## Prüfen vor dem Veröffentlichen
+
+```powershell
+npm run build
+```
+
+Der Build muss ohne Fehler durchlaufen. Zwei Warnungen zur Dateigrösse sind bekannt (Startpaket und `nav-bar.component.css`). Automatische Tests gibt es noch keine. Deshalb neue Versionen zuerst auf dem Testserver ansehen, auf dem Handy und am Computer.
+
+Wie eine Version auf den Server kommt, steht in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Ordner
+
+| Ordner | Inhalt |
+| --- | --- |
+| `src/app/<seite>/` | Eine Seite pro Ordner: `home`, `aktivitaeten`, `schnuppern`, `ueber-uns` (mit Stufen und Leiterteam), `lager`, `bilder`, `downloads`, `shop`, `kontakt`, `elternkomitee` |
+| `src/app/shared/ui/` | Bausteine für alle Seiten: Navigation, Seitenkopf, Bänder, Fusszeile, Bildergalerie |
+| `src/app/shared/data/` | Abfragen an WordPress |
+| `src/assets/Pictures/` | Fotos und Logos der Website |
+| `src/styles.css` | Farben, Schriften und gemeinsame Klassen |
+| `wordpress/urstein-public/` | Das WordPress-Plugin (PHP) |
+| `wordpress/package.ps1` | Erstellt die zwei Zip-Dateien für den Server |
+
+Innerhalb einer Seite liegen die Komponenten unter `feature/`, die Daten unter `data/`.
+
+## Mitarbeiten
+
+- Neue Komponenten und Services mit der Angular CLI erstellen: `npx ng generate component <name>`.
+- Gestaltung mit Tailwind-Klassen. Die Regeln stehen in [AGENTS.md](AGENTS.md).
+- Texte in Schweizer Rechtschreibung (ss statt ß). Besucher sehen die Namen der Stufen, nicht der Gruppen.
+- Keine Passwörter, Zugangsdaten oder Porträts der Leitenden ins Repository. Die Porträts liegen in den WordPress-Profilen.
+- Commit-Nachrichten auf Englisch, kurz und im Imperativ («Add header nav»).

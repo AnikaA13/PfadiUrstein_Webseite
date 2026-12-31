@@ -19,6 +19,7 @@ function Write-Zip([string]$Source, [string]$Prefix, [string]$FileName) {
     } finally { $zip.Dispose() }
 }
 Write-Zip (Join-Path $PSScriptRoot 'urstein-public') 'urstein-public' 'urstein-public.zip'
-Write-Zip $browser "wp-content/urstein/$Release" 'angular.zip'
+# The zip holds one folder named like the release. It is extracted inside wp-content/urstein on the server.
+Write-Zip $browser $Release 'website.zip'
 Move-Item -LiteralPath $staging -Destination $destination
 Get-ChildItem -LiteralPath $destination -File | Get-FileHash -Algorithm SHA256 | Format-List

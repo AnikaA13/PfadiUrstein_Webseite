@@ -13,6 +13,8 @@ export interface Slide {
   button: string;
   path: string;
   fragment?: string;
+  /** Query parameters of the link, e.g. {thema: 'website'} */
+  query?: Record<string, string>;
 }
 
 @Component({

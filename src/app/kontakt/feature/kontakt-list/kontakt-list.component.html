@@ -7,14 +7,18 @@
     <!-- Contact form -->
     <div>
       <div class="flex flex-col gap-4">
-        <h2 class="text-2xl md:text-3xl font-bold">{{ schnuppern() ? 'Schnupperbesuch anfragen' : 'Nachricht senden' }}</h2>
+        <h2 class="text-2xl md:text-3xl font-bold">{{ heading() }}</h2>
         @if (schnuppern() && !sent()) {
           <p class="text-sm text-gray-700">Ergänze den Vornamen und das Alter deines Kindes. Die Leitung meldet sich mit Datum, Treffpunkt und dem, was mitzunehmen ist.</p>
         }
 
+        @if (website() && !sent()) {
+          <p class="text-sm text-gray-700">Was gefällt dir, was fehlt, was funktioniert nicht? Schreib bitte dazu, auf welcher Seite und mit welchem Gerät (Handy oder Computer).</p>
+        }
+
         @if (sent()) {
           <div class="bg-green-100 border border-green-400 text-green-800 rounded p-4 font-semibold text-center">
-            Nachricht gesendet. Wir melden uns bald.
+            {{ website() ? 'Danke für dein Feedback. Es ist angekommen.' : 'Nachricht gesendet. Wir melden uns bald.' }}
           </div>
         } @else {
           <form #f="ngForm" (ngSubmit)="submit()" class="flex flex-col gap-4">
@@ -33,7 +37,7 @@
           <label class="field-label">
             Nachricht *
             <textarea name="message" [(ngModel)]="form.message" [disabled]="pending()" required
-              rows="5" placeholder="Deine Frage oder Nachricht..."
+              rows="5" [placeholder]="website() ? 'Dein Feedback zur Website...' : 'Deine Frage oder Nachricht...'"
               class="field resize-none"></textarea>
           </label>
           <button type="submit" [disabled]="f.invalid || pending()"
@@ -102,7 +106,7 @@
       <h2 class="text-2xl md:text-3xl font-bold">Datenschutz</h2>
       <p class="leading-relaxed">Für unseren Vereinsalltag ist die Verwaltung von Personendaten unserer Vereinsmitglieder nötig. Die Daten geben die Mitglieder freiwillig über entsprechende Formulare an.</p>
       <p class="leading-relaxed">Alle Mitglieder der Pfadi Urstein werden auch bei der Pfadibewegung Schweiz (PBS) angemeldet. Die dafür benötigten Personendaten werden für diesen Zweck an die PBS weitergegeben.</p>
-      <p class="leading-relaxed">Deine Nachricht und Kontaktangaben werden an das Teampostfach übermittelt. Angaben aus An- und Abmeldungen werden für die Leitung gespeichert. Bestellungen bearbeitet die Bekleidungsstelle.</p>
+      <p class="leading-relaxed">Deine Nachricht und Kontaktangaben werden an das Teampostfach übermittelt, Feedback zur Website an die Person, die die Website betreut. Angaben aus An- und Abmeldungen werden für die Leitung gespeichert. Bestellungen bearbeitet die Bekleidungsstelle.</p>
       <a routerLink="/impressum" class="link link-light">Impressum und Datenschutz</a>
     </div>
 </app-band>

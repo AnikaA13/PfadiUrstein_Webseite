@@ -13,6 +13,16 @@ require_once __DIR__ . '/orders.php';
 require_once __DIR__ . '/dashboard.php';
 require_once __DIR__ . '/frontend.php';
 
+// On activation, create the folder for the Angular releases (wp-content/urstein).
+// WordPress owns wp-content, so an SFTP user often cannot create it. The folder gets
+// the same rights WordPress uses for its own folders on this host.
+register_activation_hook(__FILE__, function () {
+    $dir = WP_CONTENT_DIR . '/urstein';
+    if (wp_mkdir_p($dir)) {
+        @chmod($dir, (fileperms(ABSPATH) & 0777) | 0755);
+    }
+});
+
 function failure($message, $status = 400) {
     return new \WP_Error('urstein_request', $message, ['status' => $status]);
 }

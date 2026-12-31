@@ -1,7 +1,11 @@
-<div class="relative w-full overflow-hidden rounded-lg shadow-md select-none bg-white">
-  @if (current(); as slide) {
+<div class="relative w-full h-72 overflow-hidden rounded-lg shadow-md select-none bg-white">
+  <!-- One element per slide, so every image keeps its own layout and is loaded before it is shown.
+       With a single element the logo flashed in the layout of the photo while that photo was loading. -->
+  @for (slide of slides(); track slide.url) {
     <img [src]="slide.url" [alt]="slide.logo ? 'Logo der ' + name() : 'Foto aus der ' + name()"
-      class="w-full h-72" [class]="slide.logo ? 'object-contain p-6 pb-9' : 'object-cover'" />
+      [attr.aria-hidden]="currentIndex() !== $index" [class.opacity-0]="currentIndex() !== $index"
+      class="absolute inset-0 w-full h-full transition-opacity duration-300 motion-reduce:transition-none"
+      [class]="slide.logo ? 'object-contain p-6 pb-9' : 'object-cover'" />
   }
 
   <!-- Prev / Next -->

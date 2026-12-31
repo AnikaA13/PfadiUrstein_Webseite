@@ -1,6 +1,9 @@
-import { Component, computed, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, inject, input, output, signal, viewChild, ChangeDetectionStrategy } from '@angular/core';
 
 import { WpLeiter } from '../../../shared/models/wp-types';
+
+/** Shared canvas to measure the width of a text in a given font */
+let pen: CanvasRenderingContext2D | null | undefined;
 
 @Component({
   selector: 'app-leiter-profil',
@@ -27,4 +30,30 @@ export class LeiterProfilComponent {
     return at > 0 ? [address.slice(0, at), address.slice(at)] : [address, ''];
   });
 
+  /** True when the address does not fit on one line in the text size of the other lines: then it is set smaller */
+  readonly tightMail = signal(false);
+  private readonly mail = viewChild<ElementRef<HTMLElement>>('mail');
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    const card = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => {
+      // The card changes its width with the screen and the web font arrives late: measure again each time
+      const observer = new ResizeObserver(() => this.fitMail());
+      observer.observe(card);
+      document.fonts?.ready.then(() => this.fitMail());
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
+  }
+
+  private fitMail() {
+    const line = this.mail()?.nativeElement;
+    const row = line?.parentElement;
+    pen ??= document.createElement('canvas').getContext('2d');
+    if (!line || !row || !pen) return;
+    // The row has the normal text size of the card, whatever size the address has right now
+    const normal = getComputedStyle(row);
+    pen.font = `${normal.fontWeight} ${normal.fontSize} ${normal.fontFamily}`;
+    this.tightMail.set(pen.measureText(line.textContent ?? '').width > line.clientWidth);
+  }
 }

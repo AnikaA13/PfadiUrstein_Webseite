@@ -27,8 +27,9 @@
       @if (person().seitPfadi) { <p><span class="font-semibold">In der Pfadi seit:</span> {{ person().seitPfadi }}</p> }
       @if (person().seitLeiter) { <p><span class="font-semibold">Leitend seit:</span> {{ person().seitLeiter }}</p> }
       @if (person().email) {
-        <!-- The address gets a line of its own and a slightly smaller size, so it stays in one piece -->
-        <p><span class="font-semibold block">E-Mail:</span><span class="block text-[0.6875rem] sm:text-xs tracking-tight wrap-anywhere">{{ email()[0] }}<wbr>{{ email()[1] }}</span></p>
+        <!-- The address gets a line of its own, in the size of the other lines. Only an address that is too
+             long for the card is set smaller, and if that is not enough it breaks at the @ -->
+        <p><span class="font-semibold block">E-Mail:</span><span #mail class="block wrap-anywhere" [class]="tightMail() ? 'text-[0.6875rem] sm:text-xs tracking-tight' : ''">{{ email()[0] }}<wbr>{{ email()[1] }}</span></p>
       }
       @if (person().telefon) {
         <p><span class="font-semibold">Telefon:</span>&ngsp;<span class="whitespace-nowrap">{{ person().telefon }}</span></p>
